@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://nxeg.github.io/sitemap.xml
 Sitemap: https://nxeg.github.io/yes999-coupons/sitemap.xml
 Sitemap: https://nxeg.github.io/qannas-aljadeed/sitemap.xml
 Sitemap: https://nxeg.github.io/asafractions/sitemap.xml
