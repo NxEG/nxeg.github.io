@@ -22,6 +22,7 @@ What it checks, in order:
 Run: python3 scripts/check_discovery.py [--root DIR] [--offline]
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -57,8 +58,23 @@ def main():
     root = a.root
 
     sites = lines(os.path.join(root, 'sites.txt'))
-    pending = lines(os.path.join(root, 'pending-sitemap.txt'))
+    raw_pending = lines(os.path.join(root, 'pending-sitemap.txt'))
     redirects = lines(os.path.join(root, 'redirect-only.txt'))
+    noindex = lines(os.path.join(root, 'noindex-sites.txt'))
+    # pending entries carry the date they joined the queue, so the queue can age
+    pending, aged = [], []
+    today = datetime.date.today()
+    for ln in raw_pending:
+        parts = ln.split()
+        name = parts[0]
+        pending.append(name)
+        try:
+            added = datetime.date.fromisoformat(parts[1])
+        except (IndexError, ValueError):
+            aged.append((name, None))
+            continue
+        if (today - added).days > 7:
+            aged.append((name, (today - added).days))
     robots = open(os.path.join(root, 'robots.txt'), encoding='utf-8').read()
     index = open(os.path.join(root, 'sitemap.xml'), encoding='utf-8').read()
     registered = set(re.findall(r'^Sitemap:\s*(\S+)\s*$', robots, re.M))
@@ -101,11 +117,12 @@ def main():
             bad.append('%s: sitemap is not in the root sitemap.xml index' % s)
 
     # every registration must point at a sitemap we know about and that answers
-    known = {'%s/%s/sitemap.xml' % (HOST, s) for s in sites} | {'%s/sitemap.xml' % HOST}
+    known = ({'%s/%s/sitemap.xml' % (HOST, s) for s in sites}
+             | {'%s/sitemap.xml' % HOST, '%s/sitemap-root.xml' % HOST})
     for u in sorted(registered | indexed):
         if u not in known:
             bad.append('registered but not in sites.txt: %s' % u)
-        elif u != '%s/sitemap.xml' % HOST:
+        elif u not in ('%s/sitemap.xml' % HOST, '%s/sitemap-root.xml' % HOST):
             try:
                 code, _ = get(u)
                 if code != 200:
@@ -128,17 +145,30 @@ def main():
                 name = rp['name']
                 if name == 'nxeg.github.io':
                     continue
-                if name not in sites and name not in pending and name not in redirects:
+                if (name not in sites and name not in pending and name not in redirects
+                        and name not in noindex):
                     bad.append('repository %s has Pages enabled but is in neither sites.txt '
-                               'pending-sitemap.txt and redirect-only.txt' % name)
+                               'pending-sitemap.txt, redirect-only.txt and noindex-sites.txt'
+                               % name)
         except Exception as e:
             print('note: could not list repositories (%s); the Pages check was skipped' % e)
+
+    # a queue entry that sits here for more than a week is a decision nobody made
+    for name, days in aged:
+        if days is None:
+            bad.append('pending-sitemap.txt: %s has no date; every entry needs the date it '
+                       'joined the queue' % name)
+        else:
+            bad.append('pending-sitemap.txt: %s has had no sitemap for %d days (limit 7)'
+                       % (name, days))
 
     for b in bad:
         print('FAIL:', b)
     print('discovery check: %d site(s) with a sitemap, %d URL(s) discoverable, '
           '%d sitemap(s) registered, %d problem(s)'
           % (len(sites), urls, len(registered), len(bad)))
+    if noindex:
+        print('kept out of every sitemap on purpose (%d): %s' % (len(noindex), ', '.join(noindex)))
     if redirects:
         print('redirect-only repositories, no sitemap expected (%d): %s' % (len(redirects), ', '.join(redirects)))
     if pending:
