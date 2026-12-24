@@ -1,0 +1,31 @@
+name: discovery check
+
+# robots.txt is read at the host root only: this repository's copy is the single file that
+# tells a crawler which sitemaps exist under nxeg.github.io. It listed 4 of the 6 that were
+# live until 24 Dec 2026, and qannas-books (6,673 URLs) was in none of them.
+on:
+  push:
+    paths:
+      - 'robots.txt'
+      - 'sitemap.xml'
+      - 'sites.txt'
+      - 'pending-sitemap.txt'
+      - 'redirect-only.txt'
+      - 'scripts/check_discovery.py'
+      - '.github/workflows/discovery.yml'
+  schedule:
+    - cron: "20 5 * * *"
+  workflow_dispatch:
+
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Every live site is discoverable from the root
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/check_discovery.py

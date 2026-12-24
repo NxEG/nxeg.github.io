@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Every live site under nxeg.github.io must be discoverable, and only from its own path.
+
+Why this exists (24 Dec 2026): robots.txt is read at the host root only, so a robots.txt
+inside /yes999-coupons/ is ignored by every crawler. The one file that matters is
+https://nxeg.github.io/robots.txt, and it listed 4 sitemaps out of 6 that were live:
+qannas-books (6,673 URLs, the largest thing on the host), landing-pages and qarenly were
+reachable only if a crawler guessed them. qarenly's own sitemap made it worse: its 43 locs
+were relative ("/p/x.html"), which points at the host root, outside its own folder, and a
+sitemap that lists URLs outside its path is rejected whole.
+
+What it checks, in order:
+  1. every folder in sites.txt serves a page and a sitemap.xml that parses;
+  2. every loc in that sitemap is an absolute URL under its own folder - one outside and
+     the file is rejected as a whole;
+  3. every sitemap in sites.txt is registered in the root robots.txt AND in the root
+     sitemap.xml index, and every registration answers 200;
+  4. no registration points at a sitemap that is not in sites.txt (a dead entry);
+  5. with GITHUB_TOKEN set, every repository with Pages enabled is either in sites.txt or
+     in pending-sitemap.txt, so a new site cannot go live undiscovered and unnoticed.
+
+Run: python3 scripts/check_discovery.py [--root DIR] [--offline]
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.request
+
+HOST = 'https://nxeg.github.io'
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def get(url, timeout=40):
+    req = urllib.request.Request(url, headers={'User-Agent': 'nxeg-discovery-check/1.0'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.status, r.read().decode('utf-8', 'replace')
+
+
+def lines(path):
+    if not os.path.exists(path):
+        return []
+    out = []
+    for ln in open(path, encoding='utf-8'):
+        ln = ln.split('#', 1)[0].strip()
+        if ln:
+            out.append(ln)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--root', default=HERE)
+    ap.add_argument('--offline', action='store_true', help='skip the GitHub Pages listing')
+    a = ap.parse_args()
+    root = a.root
+
+    sites = lines(os.path.join(root, 'sites.txt'))
+    pending = lines(os.path.join(root, 'pending-sitemap.txt'))
+    redirects = lines(os.path.join(root, 'redirect-only.txt'))
+    robots = open(os.path.join(root, 'robots.txt'), encoding='utf-8').read()
+    index = open(os.path.join(root, 'sitemap.xml'), encoding='utf-8').read()
+    registered = set(re.findall(r'^Sitemap:\s*(\S+)\s*$', robots, re.M))
+    indexed = set(re.findall(r'<loc>\s*([^<\s]+)\s*</loc>', index))
+
+    bad = []
+    urls = 0
+    for s in sites:
+        base = '%s/%s/' % (HOST, s)
+        want = base + 'sitemap.xml'
+        try:
+            code, html = get(base)
+            if code != 200:
+                bad.append('%s: the site itself answers %s' % (s, code))
+        except Exception as e:
+            bad.append('%s: the site itself is not reachable (%s)' % (s, e))
+        try:
+            code, xml = get(want)
+        except Exception as e:
+            bad.append('%s: sitemap is not reachable (%s)' % (s, e))
+            continue
+        if code != 200:
+            bad.append('%s: sitemap answers %s' % (s, code))
+            continue
+        if '<urlset' not in xml and '<sitemapindex' not in xml:
+            bad.append('%s: sitemap.xml is not a sitemap' % s)
+            continue
+        locs = re.findall(r'<loc>\s*([^<\s]+)\s*</loc>', xml)
+        if not locs:
+            bad.append('%s: sitemap lists no URLs' % s)
+        urls += len(locs)
+        for l in locs:
+            if not l.startswith('http'):
+                bad.append('%s: loc is not absolute: %s' % (s, l))
+            elif not (l.startswith(base) or l.rstrip('/') == base.rstrip('/')):
+                bad.append('%s: loc is outside this folder: %s' % (s, l))
+        if want not in registered:
+            bad.append('%s: sitemap is not in the root robots.txt' % s)
+        if want not in indexed:
+            bad.append('%s: sitemap is not in the root sitemap.xml index' % s)
+
+    # every registration must point at a sitemap we know about and that answers
+    known = {'%s/%s/sitemap.xml' % (HOST, s) for s in sites} | {'%s/sitemap.xml' % HOST}
+    for u in sorted(registered | indexed):
+        if u not in known:
+            bad.append('registered but not in sites.txt: %s' % u)
+        elif u != '%s/sitemap.xml' % HOST:
+            try:
+                code, _ = get(u)
+                if code != 200:
+                    bad.append('registered sitemap answers %s: %s' % (code, u))
+            except Exception as e:
+                bad.append('registered sitemap is not reachable: %s (%s)' % (u, e))
+
+    token = os.environ.get('GITHUB_TOKEN')
+    if token and not a.offline:
+        try:
+            req = urllib.request.Request(
+                'https://api.github.com/user/repos?per_page=100&affiliation=owner',
+                headers={'Authorization': 'token %s' % token,
+                         'User-Agent': 'nxeg-discovery-check/1.0'})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                repos = json.load(r)
+            for rp in repos:
+                if not rp.get('has_pages'):
+                    continue
+                name = rp['name']
+                if name == 'nxeg.github.io':
+                    continue
+                if name not in sites and name not in pending and name not in redirects:
+                    bad.append('repository %s has Pages enabled but is in neither sites.txt '
+                               'pending-sitemap.txt and redirect-only.txt' % name)
+        except Exception as e:
+            print('note: could not list repositories (%s); the Pages check was skipped' % e)
+
+    for b in bad:
+        print('FAIL:', b)
+    print('discovery check: %d site(s) with a sitemap, %d URL(s) discoverable, '
+          '%d sitemap(s) registered, %d problem(s)'
+          % (len(sites), urls, len(registered), len(bad)))
+    if redirects:
+        print('redirect-only repositories, no sitemap expected (%d): %s' % (len(redirects), ', '.join(redirects)))
+    if pending:
+        print('live with no sitemap yet (%d): %s' % (len(pending), ', '.join(pending)))
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

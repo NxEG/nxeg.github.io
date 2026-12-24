@@ -1,0 +1,6 @@
+# Repositories with Pages enabled that only redirect to a real domain, so they carry no
+# pages of their own to list. As-A-Fraction and SeoCraft answer 301 to the site's domain,
+# Prayer-times to prayertimessaudi.com.
+As-A-Fraction
+Prayer-times
+SeoCraft
