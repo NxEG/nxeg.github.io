@@ -24,6 +24,7 @@ Run: python3 scripts/check_discovery.py [--root DIR] [--offline]
 import argparse
 import datetime
 import json
+import xml.etree.ElementTree as ET
 import os
 import re
 import sys
@@ -116,19 +117,50 @@ def main():
         if want not in indexed:
             bad.append('%s: sitemap is not in the root sitemap.xml index' % s)
 
-    # every registration must point at a sitemap we know about and that answers
+    # every registration must point at a sitemap we know about, answer 200 and be XML.
+    # A declared entry that 404s is worse than a missing one: Search Console records it as
+    # "couldn't fetch" for as long as it stays. munaqqi was declared while its file was gone
+    # (24 Dec 2026), and this is the check that has to catch that shape.
     known = ({'%s/%s/sitemap.xml' % (HOST, s) for s in sites}
              | {'%s/sitemap.xml' % HOST, '%s/sitemap-root.xml' % HOST})
+
+    def xml_ok(url, what):
+        try:
+            code, body = get(url)
+        except Exception as e:
+            bad.append('%s is not reachable: %s (%s)' % (what, url, e))
+            return None
+        if code != 200:
+            bad.append('%s answers %s: %s' % (what, code, url))
+            return None
+        try:
+            return ET.fromstring(body.encode('utf-8'))
+        except ET.ParseError as e:
+            bad.append('%s is not valid XML: %s (%s)' % (what, url, e))
+            return None
+
     for u in sorted(registered | indexed):
         if u not in known:
             bad.append('registered but not in sites.txt: %s' % u)
-        elif u not in ('%s/sitemap.xml' % HOST, '%s/sitemap-root.xml' % HOST):
+        else:
+            xml_ok(u, 'registered sitemap')
+
+    # the index itself, and the root urlset it points at: the two files no other loop reads
+    root = xml_ok('%s/sitemap.xml' % HOST, 'the root index')
+    if root is not None:
+        for loc in [e.text.strip() for e in root.iter() if e.tag.endswith('loc') and e.text]:
+            if loc not in known:
+                bad.append('the root index names an unknown sitemap: %s' % loc)
+    root_pages = xml_ok('%s/sitemap-root.xml' % HOST, 'the root urlset')
+    if root_pages is not None:
+        for loc in [e.text.strip() for e in root_pages.iter() if e.tag.endswith('loc') and e.text]:
             try:
-                code, _ = get(u)
-                if code != 200:
-                    bad.append('registered sitemap answers %s: %s' % (code, u))
+                code, _ = get(loc)
             except Exception as e:
-                bad.append('registered sitemap is not reachable: %s (%s)' % (u, e))
+                bad.append('root page is not reachable: %s (%s)' % (loc, e))
+                continue
+            if code != 200:
+                bad.append('root page answers %s: %s' % (code, loc))
 
     token = os.environ.get('GITHUB_TOKEN')
     if token and not a.offline:
