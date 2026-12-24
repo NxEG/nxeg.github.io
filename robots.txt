@@ -13,7 +13,6 @@ Sitemap: https://nxeg.github.io/landing-pages/sitemap.xml
 Sitemap: https://nxeg.github.io/miftah/sitemap.xml
 Sitemap: https://nxeg.github.io/moadalat/sitemap.xml
 Sitemap: https://nxeg.github.io/monthly-food-basket/sitemap.xml
-Sitemap: https://nxeg.github.io/munaqqi/sitemap.xml
 Sitemap: https://nxeg.github.io/mutajaddid/sitemap.xml
 Sitemap: https://nxeg.github.io/qannas-aljadeed/sitemap.xml
 Sitemap: https://nxeg.github.io/qannas-books/sitemap.xml

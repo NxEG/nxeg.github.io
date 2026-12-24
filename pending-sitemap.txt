@@ -3,4 +3,7 @@
 # and FAILS once an entry is older than 7 days: a queue that never moves is a graveyard.
 # Move a name to sites.txt when its sitemap is live and registered, or to
 # noindex-sites.txt / redirect-only.txt when it is deliberately not discoverable.
-# Empty on 24 Dec 2026: all 24 live folders either got a sitemap or are noindex.
+#
+# munaqqi: a sitemap was written on 24 Dec 2026 and a later publish commit removed it, so
+# its publishing pipeline owns that file. Until the pipeline writes it, this entry stays.
+munaqqi 2026-12-24
