@@ -3,27 +3,4 @@
 # and FAILS once an entry is older than 7 days: a queue that never moves is a graveyard.
 # Move a name to sites.txt when its sitemap is live and registered, or to
 # noindex-sites.txt / redirect-only.txt when it is deliberately not discoverable.
-kanz-express 2026-12-24
-mutajaddid 2026-12-24
-bitaqa 2026-12-24
-munaqqi 2026-12-24
-jobs-daily 2026-12-24
-qatretasal-backlinks 2026-12-24
-qannas-dropservice 2026-12-24
-monthly-food-basket 2026-12-24
-carrefour-basket-d4m7 2026-12-24
-animal-signals 2026-12-24
-channels-index 2026-12-24
-crystal-requests-q8w3m 2026-12-24
-github-map-k9w3m 2026-12-24
-jalsa 2026-12-24
-miftah 2026-12-24
-moadalat 2026-12-24
-masar-index-x7k2q 2026-12-24
-riy 2026-12-24
-seocraft-leads-x7k2q 2026-12-24
-sijil 2026-12-24
-taebia 2026-12-24
-tafshan 2026-12-24
-video-downloader 2026-12-24
-yt-channel-plan-k7q4x 2026-12-24
+# Empty on 24 Dec 2026: all 24 live folders either got a sitemap or are noindex.

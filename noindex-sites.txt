@@ -1,6 +1,13 @@
 # Live folders that are deliberately kept out of every sitemap, with the reason.
 # check_discovery.py accepts them here instead of expecting a sitemap.
-# nxeg-publish-test: an internal publishing test page that carries <meta name="robots"
-# content="noindex, nofollow">. A sitemap entry for a noindex page is a contradiction, and
-# the folder should be taken off Pages rather than listed.
+# nxeg-publish-test: an internal publishing test page carrying noindex, nofollow.
+# qatretasal-backlinks, channels-index, crystal-requests-q8w3m, github-map-k9w3m,
+# masar-index-x7k2q, seocraft-leads-x7k2q: every one of them serves a page whose own
+# <meta name="robots"> says noindex, so a sitemap entry would contradict the page.
 nxeg-publish-test
+qatretasal-backlinks
+channels-index
+crystal-requests-q8w3m
+github-map-k9w3m
+masar-index-x7k2q
+seocraft-leads-x7k2q
