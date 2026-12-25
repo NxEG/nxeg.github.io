@@ -28,4 +28,21 @@ jobs:
       - name: Every live site is discoverable from the root
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/check_discovery.py
+        # A push here changes the live host, and Pages takes tens of seconds to serve the new
+        # files. On 25 Dec 2026 that made this check red on a commit whose live state was
+        # already correct, and a check that goes red on a fresh deploy teaches people to
+        # ignore red. Same question - zero problems - asked three times, 30 seconds apart;
+        # the last answer stands.
+        run: |
+          for attempt in 1 2 3; do
+            if python scripts/check_discovery.py; then
+              if [ "$attempt" -gt 1 ]; then echo "discovery: settled on attempt $attempt"; fi
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "discovery: attempt $attempt not clean, re-checking in 30s"
+              sleep 30
+            fi
+          done
+          echo "discovery: still not clean after 3 attempts"
+          exit 1
