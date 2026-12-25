@@ -16,7 +16,6 @@ Sitemap: https://nxeg.github.io/monthly-food-basket/sitemap.xml
 Sitemap: https://nxeg.github.io/mutajaddid/sitemap.xml
 Sitemap: https://nxeg.github.io/qannas-aljadeed/sitemap.xml
 Sitemap: https://nxeg.github.io/qannas-books/sitemap.xml
-Sitemap: https://nxeg.github.io/qannas-dropservice/sitemap.xml
 Sitemap: https://nxeg.github.io/qarenly/sitemap.xml
 Sitemap: https://nxeg.github.io/riy/sitemap.xml
 Sitemap: https://nxeg.github.io/sijil/sitemap.xml
