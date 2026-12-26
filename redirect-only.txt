@@ -6,7 +6,8 @@
 # 2024 repository below, which redirects to a domain that no longer resolves.
 Prayer-times
 SeoCraft
-# As-A-Fraction: its Pages URL answers 301 to asafractions.com, a domain that expired on
+# As-A-Fraction: a different repository from the live asafractions, not a copy of it and not
+# a version of it. Its Pages URL answers 301 to asafractions.com, a domain that expired on
 # 20 Oct 2026 and has no DNS record, so the redirect ends at 404. It serves nothing of its
 # own, so there is nothing of its own to list.
 As-A-Fraction

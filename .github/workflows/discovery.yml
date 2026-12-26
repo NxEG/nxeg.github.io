@@ -14,8 +14,21 @@ on:
       - 'scripts/check_discovery.py'
       - '.github/workflows/discovery.yml'
   schedule:
+    # daily: the names the four lists already carry, one read each. A fixed handful of calls,
+    # so a shared runner IP cannot starve it.
     - cron: "20 5 * * *"
+    # weekly: the account's whole public repository listing, the only way to find a repository
+    # that is in none of the lists. One call per 100 repositories, so it does not belong on a
+    # daily schedule: the 07:54Z run of 26 Dec 2026 went red on "403: rate limit exceeded"
+    # while the host itself was clean, and a gate that goes red on the provider's quota is
+    # worse than no gate.
+    - cron: "40 5 * * 1"
   workflow_dispatch:
+    inputs:
+      full_listing:
+        description: "Also list every repository of the account (the weekly question)"
+        type: boolean
+        default: false
 
 jobs:
   discovery:
@@ -34,8 +47,17 @@ jobs:
         # ignore red. Same question - zero problems - asked three times, 30 seconds apart;
         # the last answer stands.
         run: |
+          FLAGS=""
+          if [ "${{ github.event.schedule }}" = "40 5 * * 1" ]; then
+            FLAGS="--full-listing"
+            echo "discovery: weekly run, including the full repository listing"
+          fi
+          if [ "${{ inputs.full_listing }}" = "true" ]; then
+            FLAGS="--full-listing"
+            echo "discovery: dispatched with the full repository listing"
+          fi
           for attempt in 1 2 3; do
-            if python scripts/check_discovery.py; then
+            if python scripts/check_discovery.py $FLAGS; then
               if [ "$attempt" -gt 1 ]; then echo "discovery: settled on attempt $attempt"; fi
               exit 0
             fi

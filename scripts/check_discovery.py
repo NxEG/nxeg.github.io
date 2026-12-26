@@ -16,10 +16,10 @@ What it checks, in order:
   3. every sitemap in sites.txt is registered in the root robots.txt AND in the root
      sitemap.xml index, and every registration answers 200;
   4. no registration points at a sitemap that is not in sites.txt (a dead entry);
-  5. every repository with Pages enabled is in one of sites.txt, pending-sitemap.txt,
-     redirect-only.txt and noindex-sites.txt, so a new site cannot go live undiscovered and
-     unnoticed. The listing is public and needs no token; if it cannot be read, the check
-     fails instead of skipping itself.
+  5. every name in those four lists is a real repository with Pages enabled (one read per
+     name, every run), and, on the weekly --full-listing run only, every repository with Pages
+     enabled is in one of the four lists, so a new site cannot go live undiscovered and
+     unnoticed. A read that fails after its retries fails the check; it never skips itself.
 
 Run: python3 scripts/check_discovery.py [--root DIR] [--offline]
 """
@@ -30,6 +30,8 @@ import xml.etree.ElementTree as ET
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 
 HOST = 'https://nxeg.github.io'
@@ -53,10 +55,54 @@ def lines(path):
     return out
 
 
+API = 'https://api.github.com'
+API_CALLS = 0
+API_RETRIES = 0
+
+
+def api_get(path, attempts=3):
+    """One GitHub API read, retrying 403 and 429 with a growing delay.
+
+    403 and 429 are the provider talking about its own quota, not about the host, so they are
+    worth another try; every other failure is real on the first answer. After the last attempt
+    the error is raised and the caller fails the run.
+    """
+    global API_CALLS, API_RETRIES
+    headers = {'User-Agent': 'nxeg-discovery-check/1.0',
+               'Accept': 'application/vnd.github+json'}
+    token = os.environ.get('GITHUB_TOKEN')
+    if token:
+        # Only to lift the anonymous quota: the endpoints used here read public data, and a
+        # hosted runner shares its IP with everyone else on it.
+        headers['Authorization'] = 'token %s' % token
+    delay = 2
+    last = None
+    for attempt in range(1, attempts + 1):
+        API_CALLS += 1
+        try:
+            req = urllib.request.Request(API + path, headers=headers)
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (403, 429) and attempt < attempts:
+                API_RETRIES += 1
+                time.sleep(delay)
+                delay *= 2
+                continue
+            raise
+        except Exception as e:
+            last = e
+            raise
+    raise last
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', default=HERE)
-    ap.add_argument('--offline', action='store_true', help='skip the GitHub Pages listing')
+    ap.add_argument('--offline', action='store_true', help='skip the GitHub reads')
+    ap.add_argument('--full-listing', action='store_true',
+                    help='also list every repository of the account (weekly run)')
     a = ap.parse_args()
     root = a.root
 
@@ -164,58 +210,64 @@ def main():
             if code != 200:
                 bad.append('root page answers %s: %s' % (code, loc))
 
-    # 5. every repository with Pages enabled must be accounted for somewhere. The listing is
-    # public: /users/<owner>/repos needs no token and carries has_pages. This used to call
-    # /user/repos, which the Actions installation token cannot read; the except branch then
-    # printed a note and carried on, so the run stayed green while four repositories with
-    # Pages enabled sat in none of the lists (As-A-Fraction, murattib, nawba, taqee, 26 Dec
-    # 2026). A check that skips itself and reports success is worse than no check at all, so
-    # a listing that cannot be read is now a failure.
+    # 5. the four lists must describe real Pages repositories, and every repository with Pages
+    # enabled must be classified. Two questions, two very different costs, so two schedules.
+    #
+    # Every run: one read of /repos/<owner>/<name> for each name the lists already carry. A
+    # fixed handful of calls on names we know, so a shared runner IP cannot starve it, and it
+    # catches a listed site whose repository was renamed, deleted, or had Pages switched off.
+    #
+    # --full-listing only (weekly): the account's public repository listing, which is the only
+    # way to find a repository that sits in none of the lists. It is one call per 100
+    # repositories, but the unauthenticated quota is 60 calls an hour for a whole IP and a
+    # hosted runner shares its IP. It was asked daily once and the 07:54Z run of 26 Dec 2026
+    # failed on "403: rate limit exceeded" while the host itself was clean: a gate that goes
+    # red on the provider's quota is worse than no gate, because it teaches people to ignore
+    # red. So the daily run asks only the question a known name can answer.
     if not a.offline:
         owner = HOST.split('//', 1)[1].split('.', 1)[0]
-        # The listing itself is public and needs no permission, but an unauthenticated caller
-        # shares GitHub's 60-requests-an-hour quota per IP and a hosted runner's IP is shared
-        # with everyone else on it: the first version of this fix was refused on the first
-        # run with "403: rate limit exceeded". GITHUB_TOKEN is used only to lift that quota -
-        # the endpoint still returns the public repositories of the account, with has_pages.
-        headers = {'User-Agent': 'nxeg-discovery-check/1.0'}
-        token = os.environ.get('GITHUB_TOKEN')
-        if token:
-            headers['Authorization'] = 'token %s' % token
-        repos, page, listing_error = [], 1, None
-        while True:
-            url = ('https://api.github.com/users/%s/repos?per_page=100&type=owner&page=%d'
-                   % (owner, page))
+        names = []
+        for n in sites + pending + redirects + noindex:
+            if n not in names:
+                names.append(n)
+        for n in names:
             try:
-                req = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(req, timeout=40) as r:
-                    batch = json.load(r)
+                rp = api_get('/repos/%s/%s' % (owner, n))
             except Exception as e:
-                listing_error = e
+                bad.append('could not read the repository %s/%s (%s): every name in the four '
+                           'lists must be a repository whose state can be read' % (owner, n, e))
                 break
-            if not isinstance(batch, list):
-                listing_error = 'the answer was not a list of repositories'
-                break
-            repos.extend(batch)
-            if len(batch) < 100:
-                break
-            page += 1
-        if listing_error is not None:
-            bad.append('could not list the repositories of %s (%s), so the Pages check did '
-                       'not run: an unreadable listing is a failure, not a skip'
-                       % (owner, listing_error))
-        else:
-            for rp in repos:
-                if not rp.get('has_pages'):
-                    continue
-                name = rp['name']
-                if name == 'nxeg.github.io':
-                    continue
-                if (name not in sites and name not in pending and name not in redirects
-                        and name not in noindex):
-                    bad.append('repository %s has Pages enabled but is in none of sites.txt, '
-                               'pending-sitemap.txt, redirect-only.txt and noindex-sites.txt'
-                               % name)
+            if not rp.get('has_pages'):
+                bad.append('repository %s/%s has Pages switched off but is listed in one of '
+                           'the four lists' % (owner, n))
+        if a.full_listing:
+            repos, page = [], 1
+            try:
+                while True:
+                    batch = api_get('/users/%s/repos?per_page=100&type=owner&page=%d'
+                                    % (owner, page))
+                    if not isinstance(batch, list):
+                        raise ValueError('the answer was not a list of repositories')
+                    repos.extend(batch)
+                    if len(batch) < 100:
+                        break
+                    page += 1
+            except Exception as e:
+                bad.append('could not list the repositories of %s (%s), so the Pages check '
+                           'did not run: an unreadable listing is a failure, not a skip'
+                           % (owner, e))
+            else:
+                for rp in repos:
+                    if not rp.get('has_pages'):
+                        continue
+                    name = rp['name']
+                    if name == 'nxeg.github.io':
+                        continue
+                    if (name not in sites and name not in pending and name not in redirects
+                            and name not in noindex):
+                        bad.append('repository %s has Pages enabled but is in none of '
+                                   'sites.txt, pending-sitemap.txt, redirect-only.txt and '
+                                   'noindex-sites.txt' % name)
 
     # a queue entry that sits here for more than a week is a decision nobody made
     for name, days in aged:
@@ -237,6 +289,9 @@ def main():
         print('redirect-only repositories, no sitemap expected (%d): %s' % (len(redirects), ', '.join(redirects)))
     if pending:
         print('live with no sitemap yet (%d): %s' % (len(pending), ', '.join(pending)))
+    if API_CALLS:
+        print('github api: %d request(s), %d retried, mode %s'
+              % (API_CALLS, API_RETRIES, 'full listing' if a.full_listing else 'known names only'))
     return 1 if bad else 0
 
 

@@ -11,7 +11,8 @@ exists. A sitemap whose `loc` points outside its own folder is rejected whole.
 `.github/workflows/discovery.yml` on any push that touches `robots.txt`, `sitemap.xml`,
 `sites.txt`, `pending-sitemap.txt`, `redirect-only.txt`, `scripts/check_discovery.py` or the
 workflow itself, and once a day at 05:20 UTC. Run it by hand with
-`python3 scripts/check_discovery.py` (add `--offline` to skip the repository listing).
+`python3 scripts/check_discovery.py` (add `--offline` to skip the GitHub reads, or
+`--full-listing` to ask the weekly question by hand).
 
 ## The seven checks, and the failure each one reports
 
@@ -30,11 +31,18 @@ workflow itself, and once a day at 05:20 UTC. Run it by hand with
 5. **The root index and the root urlset themselves** - the two files no other loop reads.
    Catches: `the root index names an unknown sitemap`, `the root urlset answers N`,
    `root page answers N`, and an index that is not valid XML.
-6. **Every repository with Pages enabled is classified** in one of `sites.txt`,
-   `pending-sitemap.txt`, `redirect-only.txt` or `noindex-sites.txt`.
-   Catches: `repository X has Pages enabled but is in none of ...`, and, when the repository
-   listing itself cannot be read, `could not list the repositories of <owner> ... an
-   unreadable listing is a failure, not a skip`.
+6. **The four lists describe real Pages repositories, and nothing with Pages is missing from
+   them.** Two questions with very different costs, so two schedules:
+   - every run, one read of `/repos/<owner>/<name>` for each name the lists carry. Catches
+     `could not read the repository <owner>/<name>` and `repository <owner>/<name> has Pages
+     switched off but is listed in one of the four lists`.
+   - on the weekly `--full-listing` run only, the account's public repository listing. Catches
+     `repository X has Pages enabled but is in none of ...` and `could not list the
+     repositories of <owner> ... an unreadable listing is a failure, not a skip`.
+
+   Reads that answer 403 or 429 are retried three times with a growing delay, because those
+   two codes are the provider talking about its own quota. After the third attempt the run
+   fails. The summary reports how many API requests the run actually made.
 7. **A `pending-sitemap.txt` entry older than 7 days fails.**
    Catches: `has had no sitemap for N days (limit 7)`, and an entry with no date. A queue that
    never moves is a graveyard.
@@ -52,6 +60,11 @@ workflow itself, and once a day at 05:20 UTC. Run it by hand with
    against a host that has already moved reports failures the push itself created.
 4. **The file publishes first, then it gets registered.** Registering a sitemap before it is
    live turns the guard red for nothing.
+5. **A gate that fails on the provider's quota is not a gate.** Keep the external input that
+   costs a scarce resource away from the judgement about the state: the daily question is
+   answered from names we already know, and the one question that needs a full listing is
+   asked weekly, with retries, so a shared runner IP cannot turn the guard red on a host that
+   is fine.
 
 ## State on 26 Dec 2026
 
