@@ -52,3 +52,11 @@ date (JSON-LD `dateModified`, `article:modified_time`, or `<time datetime>`). A 
 A page writes `lastmod` only when the page itself carries a date. No date on the page, no
 `lastmod` at all: a missing lastmod costs nothing, a wrong one teaches the crawler that this
 site's lastmod cannot be trusted, and that lesson spreads to the pages that are honest.
+
+## Done on 26 Dec 2026
+
+`bitaqa`, `munaqqi`, `murattib`, `mutajaddid`, `nawba`, `taqee`: `lastmod` removed from the
+sitemap only, one commit each. Verified live after deploy — every sitemap still answers 200,
+every `loc` count is unchanged, every `lastmod` count is 0.
+
+**`lastmod` مش «آخر بناء» — `lastmod` وعد للمستخدم إن الصفحة اتغيّرت. تاريخ واحد على ٩٬٢٥١ صفحة بيقول لجوجل «كلهم اتغيّروا النهاردة» كل يوم، وده بيخلّيه يبطل يثق فى `lastmod` على الموقع كله.**
