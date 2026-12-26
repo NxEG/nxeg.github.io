@@ -47,7 +47,7 @@ workflow itself, and once a day at 05:20 UTC. Run it by hand with
    Catches: `has had no sitemap for N days (limit 7)`, and an entry with no date. A queue that
    never moves is a graveyard.
 
-## Four rules that came out of the work on 26 Dec 2026
+## Five rules that came out of the work on 26 Dec 2026
 
 1. **A check that measures a copy other than the copy being published is not evidence.**
    The check runs against the artefact that reaches the crawler, not against the source and not
@@ -60,11 +60,18 @@ workflow itself, and once a day at 05:20 UTC. Run it by hand with
    against a host that has already moved reports failures the push itself created.
 4. **The file publishes first, then it gets registered.** Registering a sitemap before it is
    live turns the guard red for nothing.
-5. **A gate that fails on the provider's quota is not a gate.** Keep the external input that
-   costs a scarce resource away from the judgement about the state: the daily question is
-   answered from names we already know, and the one question that needs a full listing is
-   asked weekly, with retries, so a shared runner IP cannot turn the guard red on a host that
-   is fine.
+5. **A gate that fails on the provider's quota is not a gate.** The fix is to stop the quota
+   from being scarce, not to ask the question less often: authenticate the read, retry 403 and
+   429 with a growing delay, and know the cost by measurement instead of fear. Measured on
+   26 Dec 2026: 37 requests for the known names plus 1 for the listing, against an
+   authenticated quota of 5,000 an hour. A weekly listing was tried for one day and retired:
+   it leaves a new repository with Pages enabled unclassified for up to seven days, and on
+   25 Dec 2026 three live sites were found by hand, two days late.
+
+   **الفحص الكامل يومى — نافذة تغطية ٢٤ ساعة مش ٧ أيام.**
+
+   A name that cannot be read is reported with every other unreadable name in one failure, and
+   the run carries on through the rest: one renamed repository used to hide every name after it.
 
 ## State on 26 Dec 2026
 

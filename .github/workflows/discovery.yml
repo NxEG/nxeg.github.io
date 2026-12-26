@@ -14,15 +14,12 @@ on:
       - 'scripts/check_discovery.py'
       - '.github/workflows/discovery.yml'
   schedule:
-    # daily: the names the four lists already carry, one read each. A fixed handful of calls,
-    # so a shared runner IP cannot starve it.
+    # daily, both questions: the names the four lists carry, and the account's whole repository
+    # listing - the only way to find a repository that is in none of the lists. Measured cost:
+    # 37 requests for the known names + 38 for the listing, against an authenticated quota of
+    # 5,000 an hour. A weekly listing was one day old when it was retired: three live sites sat
+    # unclassified on 25 Dec 2026 and only a hand check found them, two days late.
     - cron: "20 5 * * *"
-    # weekly: the account's whole public repository listing, the only way to find a repository
-    # that is in none of the lists. One call per 100 repositories, so it does not belong on a
-    # daily schedule: the 07:54Z run of 26 Dec 2026 went red on "403: rate limit exceeded"
-    # while the host itself was clean, and a gate that goes red on the provider's quota is
-    # worse than no gate.
-    - cron: "40 5 * * 1"
   workflow_dispatch:
     inputs:
       full_listing:
@@ -47,11 +44,8 @@ jobs:
         # ignore red. Same question - zero problems - asked three times, 30 seconds apart;
         # the last answer stands.
         run: |
-          FLAGS=""
-          if [ "${{ github.event.schedule }}" = "40 5 * * 1" ]; then
-            FLAGS="--full-listing"
-            echo "discovery: weekly run, including the full repository listing"
-          fi
+          # the listing is part of every scheduled run: a 24-hour coverage window, not 7 days
+          FLAGS="--full-listing"
           if [ "${{ inputs.full_listing }}" = "true" ]; then
             FLAGS="--full-listing"
             echo "discovery: dispatched with the full repository listing"

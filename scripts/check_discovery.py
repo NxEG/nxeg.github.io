@@ -102,7 +102,8 @@ def main():
     ap.add_argument('--root', default=HERE)
     ap.add_argument('--offline', action='store_true', help='skip the GitHub reads')
     ap.add_argument('--full-listing', action='store_true',
-                    help='also list every repository of the account (weekly run)')
+                    help='also list every repository of the account (on by default in the '
+                         'daily run; also selectable by hand)')
     a = ap.parse_args()
     root = a.root
 
@@ -217,29 +218,36 @@ def main():
     # fixed handful of calls on names we know, so a shared runner IP cannot starve it, and it
     # catches a listed site whose repository was renamed, deleted, or had Pages switched off.
     #
-    # --full-listing only (weekly): the account's public repository listing, which is the only
-    # way to find a repository that sits in none of the lists. It is one call per 100
-    # repositories, but the unauthenticated quota is 60 calls an hour for a whole IP and a
-    # hosted runner shares its IP. It was asked daily once and the 07:54Z run of 26 Dec 2026
-    # failed on "403: rate limit exceeded" while the host itself was clean: a gate that goes
-    # red on the provider's quota is worse than no gate, because it teaches people to ignore
-    # red. So the daily run asks only the question a known name can answer.
+    # --full-listing, daily: the account's public repository listing, which is the only way to
+    # find a repository that sits in none of the lists. A weekly run was tried for one day and
+    # is wrong: a new repository with Pages enabled could stay unclassified for seven days, and
+    # on 25 Dec 2026 three live sites were found by hand two days late. The cost was measured
+    # rather than guessed - the full listing is 38 requests and the known names are 37, so 75
+    # a day against an authenticated quota of 5,000 an hour. The 07:54Z run of 26 Dec 2026
+    # failed on "403: rate limit exceeded" while the host was clean, and the cause was the
+    # anonymous quota before this read was authenticated (fc13e69), not the schedule.
     if not a.offline:
         owner = HOST.split('//', 1)[1].split('.', 1)[0]
         names = []
         for n in sites + pending + redirects + noindex:
             if n not in names:
                 names.append(n)
+        unreadable = []
         for n in names:
             try:
                 rp = api_get('/repos/%s/%s' % (owner, n))
             except Exception as e:
-                bad.append('could not read the repository %s/%s (%s): every name in the four '
-                           'lists must be a repository whose state can be read' % (owner, n, e))
-                break
+                # continue, not break: one renamed repository must not hide every name after
+                # it, and the run has to say all of them at once instead of one per attempt
+                unreadable.append('%s (%s)' % (n, e))
+                continue
             if not rp.get('has_pages'):
                 bad.append('repository %s/%s has Pages switched off but is listed in one of '
                            'the four lists' % (owner, n))
+        if unreadable:
+            bad.append('could not read %d repository name(s) in the four lists: %s - every '
+                       'name there must be a repository whose state can be read'
+                       % (len(unreadable), ', '.join(unreadable)))
         if a.full_listing:
             repos, page = [], 1
             try:
