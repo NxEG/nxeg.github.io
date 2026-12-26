@@ -14,6 +14,8 @@ Sitemap: https://nxeg.github.io/miftah/sitemap.xml
 Sitemap: https://nxeg.github.io/moadalat/sitemap.xml
 Sitemap: https://nxeg.github.io/monthly-food-basket/sitemap.xml
 Sitemap: https://nxeg.github.io/mutajaddid/sitemap.xml
+Sitemap: https://nxeg.github.io/murattib/sitemap.xml
+Sitemap: https://nxeg.github.io/nawba/sitemap.xml
 Sitemap: https://nxeg.github.io/qannas-aljadeed/sitemap.xml
 Sitemap: https://nxeg.github.io/qannas-books/sitemap.xml
 Sitemap: https://nxeg.github.io/qarenly/sitemap.xml
@@ -21,6 +23,7 @@ Sitemap: https://nxeg.github.io/riy/sitemap.xml
 Sitemap: https://nxeg.github.io/sijil/sitemap.xml
 Sitemap: https://nxeg.github.io/taebia/sitemap.xml
 Sitemap: https://nxeg.github.io/tafshan/sitemap.xml
+Sitemap: https://nxeg.github.io/taqee/sitemap.xml
 Sitemap: https://nxeg.github.io/video-downloader/sitemap.xml
 Sitemap: https://nxeg.github.io/yes999-coupons/sitemap.xml
 Sitemap: https://nxeg.github.io/yt-channel-plan-k7q4x/sitemap.xml

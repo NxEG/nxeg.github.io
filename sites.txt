@@ -10,7 +10,9 @@ miftah
 moadalat
 monthly-food-basket
 munaqqi
+murattib
 mutajaddid
+nawba
 qannas-aljadeed
 qannas-books
 qarenly
@@ -18,6 +20,7 @@ riy
 sijil
 taebia
 tafshan
+taqee
 video-downloader
 yes999-coupons
 yt-channel-plan-k7q4x

@@ -40,6 +40,12 @@
     <loc>https://nxeg.github.io/mutajaddid/sitemap.xml</loc>
   </sitemap>
   <sitemap>
+    <loc>https://nxeg.github.io/murattib/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://nxeg.github.io/nawba/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
     <loc>https://nxeg.github.io/qannas-aljadeed/sitemap.xml</loc>
   </sitemap>
   <sitemap>
@@ -59,6 +65,9 @@
   </sitemap>
   <sitemap>
     <loc>https://nxeg.github.io/tafshan/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://nxeg.github.io/taqee/sitemap.xml</loc>
   </sitemap>
   <sitemap>
     <loc>https://nxeg.github.io/video-downloader/sitemap.xml</loc>
