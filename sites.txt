@@ -15,6 +15,7 @@ mutajaddid
 nawba
 qannas-aljadeed
 qannas-books
+qannas-dropservice
 qarenly
 riy
 sijil

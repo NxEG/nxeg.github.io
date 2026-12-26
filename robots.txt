@@ -18,6 +18,7 @@ Sitemap: https://nxeg.github.io/murattib/sitemap.xml
 Sitemap: https://nxeg.github.io/nawba/sitemap.xml
 Sitemap: https://nxeg.github.io/qannas-aljadeed/sitemap.xml
 Sitemap: https://nxeg.github.io/qannas-books/sitemap.xml
+Sitemap: https://nxeg.github.io/qannas-dropservice/sitemap.xml
 Sitemap: https://nxeg.github.io/qarenly/sitemap.xml
 Sitemap: https://nxeg.github.io/riy/sitemap.xml
 Sitemap: https://nxeg.github.io/sijil/sitemap.xml
