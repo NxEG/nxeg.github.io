@@ -7,8 +7,8 @@ jalsa
 jobs-daily
 kanz-express
 landing-pages
-miftah
 midad
+miftah
 moadalat
 monthly-food-basket
 munaqqi
@@ -20,6 +20,7 @@ qannas-books
 qannas-dropservice
 qarenly
 riy
+shahada
 sijil
 taebia
 tafshan

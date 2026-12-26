@@ -110,3 +110,8 @@ footer .cross{display:inline-flex;align-items:center;min-height:44px;color:var(-
 @media (min-width:720px){
   .app .d{-webkit-line-clamp:1}
 }
+/* 3. a real 360px phone needs three lines for four of the descriptions; two would cut them */
+@media (max-width:420px){
+  .app .d{-webkit-line-clamp:3}
+}
+

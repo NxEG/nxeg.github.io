@@ -24,6 +24,7 @@ Sitemap: https://nxeg.github.io/qannas-dropservice/sitemap.xml
 Sitemap: https://nxeg.github.io/qarenly/sitemap.xml
 Sitemap: https://nxeg.github.io/riy/sitemap.xml
 Sitemap: https://nxeg.github.io/sijil/sitemap.xml
+Sitemap: https://nxeg.github.io/shahada/sitemap.xml
 Sitemap: https://nxeg.github.io/taebia/sitemap.xml
 Sitemap: https://nxeg.github.io/tafshan/sitemap.xml
 Sitemap: https://nxeg.github.io/taqee/sitemap.xml
