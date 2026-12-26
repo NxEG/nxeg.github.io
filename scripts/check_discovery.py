@@ -173,13 +173,23 @@ def main():
     # a listing that cannot be read is now a failure.
     if not a.offline:
         owner = HOST.split('//', 1)[1].split('.', 1)[0]
+        # The listing itself is public and needs no permission, but an unauthenticated caller
+        # shares GitHub's 60-requests-an-hour quota per IP and a hosted runner's IP is shared
+        # with everyone else on it: the first version of this fix was refused on the first
+        # run with "403: rate limit exceeded". GITHUB_TOKEN is used only to lift that quota -
+        # the endpoint still returns the public repositories of the account, with has_pages.
+        headers = {'User-Agent': 'nxeg-discovery-check/1.0'}
+        token = os.environ.get('GITHUB_TOKEN')
+        if token:
+            headers['Authorization'] = 'token %s' % token
         repos, page, listing_error = [], 1, None
         while True:
             url = ('https://api.github.com/users/%s/repos?per_page=100&type=owner&page=%d'
                    % (owner, page))
             try:
-                code, body = get(url)
-                batch = json.loads(body)
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=40) as r:
+                    batch = json.load(r)
             except Exception as e:
                 listing_error = e
                 break
