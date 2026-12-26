@@ -119,6 +119,20 @@ Not in any sitemap, on purpose: `nxeg-publish-test`, `qatretasal-backlinks`, `ch
 (each serves a `noindex` page). Redirect-only repositories with no pages of their own:
 `Prayer-times`, `SeoCraft`, `As-A-Fraction`.
 
+## `robots.txt` is read at the host root, and nowhere else
+
+**`robots.txt` بيتقرا من جذر المضيف بس (`https://nxeg.github.io/robots.txt`). أى `robots.txt` جوه مجلد موقع (`nxeg.github.io/<site>/robots.txt`) بيتجاهله جوجل تمامًا. متكتبش فيه `Disallow` وتحسب إنه بيمنع — استخدم `noindex` فى الصفحة نفسها.**
+
+Checked 26 Dec 2026: 14 of the 29 listed sites carry a `robots.txt` inside their own folder
+(asafractions, biksel, kanz-express, landing-pages, midad, murattib, nawba, qannas-aljadeed,
+qannas-books, qannas-dropservice, qarenly, taqee, yawmiya, yes999-coupons). All of them have
+zero `Disallow` lines today, so nothing is broken — but a `Disallow` written into one of them
+would block nothing while looking like it blocks. The host root file is the only one a crawler
+reads: on the same day it answered 200 with zero `Disallow` lines and 30 `Sitemap` lines.
+
+The same rule cuts the other way for deindexing: a `Disallow` on a page you want out of the
+results stops the crawler reading its `noindex`, and the page stays indexed.
+
 ## Adding or retiring a site
 
 - A site with real pages gets a `sitemap.xml`, then a line in `sites.txt`, then a line in the
