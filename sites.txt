@@ -27,4 +27,3 @@ taqee
 video-downloader
 yawmiya
 yes999-coupons
-yt-channel-plan-k7q4x

@@ -11,3 +11,7 @@ crystal-requests-q8w3m
 github-map-k9w3m
 masar-index-x7k2q
 seocraft-leads-x7k2q
+# yt-channel-plan-k7q4x: a working document for Ahmed (channel names, publishing plan,
+# strategy), asked for on 4 Dec 2026 as an HTML plan page to approve, not a site. It was in
+# the sitemap; it is not public reading material, so it is deindexed rather than linked.
+yt-channel-plan-k7q4x
