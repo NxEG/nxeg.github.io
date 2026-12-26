@@ -17,7 +17,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 HOST = 'https://nxeg.github.io'
-OUT = '/tmp/depth.json'
+OUT = '/tmp/depth_new.json'
 UA = 'Mozilla/5.0 (compatible; nxeg-depth-audit)'
 
 
@@ -76,12 +76,17 @@ def audit(site):
     pages = sorted(d1)
     fetched = 0
     d2 = set()
+    # Each page resolves its own relative links: a category page at /cat/video/ linking
+    # ../../offer/x/ points at /offer/x/ relative to ITSELF, not to the site root. Resolving
+    # every page against the root put those targets outside the folder and dropped them,
+    # which is how 133 linked offers were once counted as unreachable.
     with ThreadPoolExecutor(max_workers=8) as ex:
-        for html in ex.map(lambda p: safe_fetch(HOST + p), pages):
+        for path, html in zip(pages, ex.map(lambda p: safe_fetch(HOST + p), pages)):
             fetched += 1
             if not html:
                 continue
-            d2 |= {p for p in links_of(html, root) if inside(p)}
+            page_url = HOST + path + ('/' if '.' not in path.split('/')[-1] else '')
+            d2 |= {q for q in links_of(html, page_url) if inside(q)}
     d2 -= d1
     d0 = {'/' + site}
     d1 -= d0
