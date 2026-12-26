@@ -123,6 +123,12 @@ Not in any sitemap, on purpose: `nxeg-publish-test`, `qatretasal-backlinks`, `ch
 
 - A site with real pages gets a `sitemap.xml`, then a line in `sites.txt`, then a line in the
   root `robots.txt` and a block in the root `sitemap.xml`. In that order.
+- **A new app on `nxeg.github.io` is not "published" until the root page links it.** The page
+  is the only entry point a reader has: a site can be live, in the sitemap index and in
+  `robots.txt` and still be reachable from nowhere. `yawmiya`, `midad` and `biksel` all
+  shipped that way on 26 Dec 2026, and each was found by hand rather than by a check. Check 4
+  now fails a name in `sites.txt` that the page does not link, so the order is: page link,
+  `sitemap.xml`, `sites.txt`, root `robots.txt`, then the discovery run is green.
 - A site that is live but has no sitemap yet goes to `pending-sitemap.txt` with the date it
   joined the queue, and it must leave that queue within 7 days or the run fails.
 - A page or a repository that must not be indexed goes to `noindex-sites.txt` with its reason,
