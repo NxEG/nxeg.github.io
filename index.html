@@ -2,62 +2,62 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nxeg — مشاريع الويب</title>
-<meta name="description" content="صفحة مشاريع nxeg: موقع أكواد خصم، موقع أخبار وأسعار، وموقع أدوات رياضيات.">
-<link rel="canonical" href="https://nxeg.github.io/">
-<meta name="robots" content="index, follow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أدوات ومواقع أحمد عاشور</title>
+<meta name="description" content="كل الأدوات والمواقع المنشورة في صفحة واحدة: أدوات تعمل بدون إنترنت، محتوى وأخبار، وكتب واقتناص.">
+<link rel="stylesheet" href="/index.css">
 </head>
 <body>
+<header class="k-top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 21 L16 11 L22 21" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><b>أحمد عاشور</b></div>
+  <button class="k-icon" id="themeBtn" type="button" aria-pressed="false" aria-label="تبديل الوضع الليلي">&#9681;</button>
+</header>
 <main>
-<h1>nxeg</h1>
-<p>صفحة تجمع مشاريع الويب المنشورة على هذا النطاق.</p>
-
-<h2>المحتوى والأخبار</h2>
-<ul>
-<li><a href="/qannas-aljadeed/">قناص الجديد — كل جديد يستحق</a></li>
-<li><a href="/jobs-daily/">رادار الوظائف — تقرير يومى</a></li>
-<li><a href="/landing-pages/">صفحات البيع — منتجات وخدمات</a></li>
-</ul>
-
-<h2>الأدوات</h2>
-<ul>
-<li><a href="/asafractions/">As A Fraction — أدوات الكسور</a></li>
-<li><a href="/miftah/">مِفتاح — مولّد كلمات مفتاحية</a></li>
-<li><a href="/moadalat/">مُعادَلات — أوراق عمل حساب</a></li>
-<li><a href="/video-downloader/">مُحمِّل الفيديو</a></li>
-<li><a href="/jalsa/">جَلسة — مؤقّت تركيز</a></li>
-<li><a href="/qarenly/">قارنلي — أسعار الموبايلات</a></li>
-<li><a href="/yes999-coupons/">YES999 — أكواد خصم</a></li>
-<li><a href="/munaqqi/">مُنقّي النص — تنظيف وتنسيق النصوص العربية</a></li>
-<li><a href="/murattib/">مُرتِّب — ترتيب المهام على النهاردة وبكرة والأسبوع</a></li>
-<li><a href="/nawba/">نَوبَة — جدول مناوبات عادل للفريق</a></li>
-<li><a href="/taqee/">توقيع — توقيع بالإصبع صورة PNG</a></li>
-<li><a href="/midad/">مِداد — محرر ماركداون عربي يعمل بدون إنترنت</a></li>
-<li><a href="/biksel/">بكسل — محرر بكسل آرت عربي يعمل بدون إنترنت</a></li>
-</ul>
-
-<h2>السجلات</h2>
-<ul>
-<li><a href="/riy/">رِيّ — تتبّع شرب الماء</a></li>
-<li><a href="/sijil/">سِجِل — سجل ضغط ونبض</a></li>
-<li><a href="/taebia/">تَعبِئة — سجل وقود واستهلاك</a></li>
-<li><a href="/mutajaddid/">مُتجدِّد — متتبّع اشتراكات</a></li>
-<li><a href="/bitaqa/">بِطاقة — بطاقات مراجعة</a></li>
-<li><a href="/tafshan/">أوضة نجّي</a></li>
-<li><a href="/yawmiya/">يَومِيّة — دفتر يومية وسلف لفريقك</a></li>
-</ul>
-
-<h2>الكتب والاقتناص</h2>
-<ul>
-<li><a href="/qannas-books/">قناص الكتب وال PDF</a></li>
-<li><a href="/qannas-dropservice/">قناص الدروب سيرفيس</a></li>
-<li><a href="/kanz-express/">كنز إكسبريس — اقتناصات</a></li>
-<li><a href="/carrefour-basket-d4m7/">سلة الأكل الشهرية من كارفور</a></li>
-<li><a href="/monthly-food-basket/">سلة أكل شهر كامل بـ٥٠٠٠</a></li>
-<li><a href="/animal-signals/">مختبر إشارات الحيوان</a></li>
-<li><a href="/yt-channel-plan-k7q4x/">خطة قناة ما وراء الضجيج</a></li>
-</ul>
+<small class="sub">32 موقع عربي</small>
+<div class="search"><input id="q" type="search" placeholder="دوّر على موقع…" aria-label="ابحث"></div>
+<div class="chips" id="chips" role="group" aria-label="تصنيفات">
+<button class="chip" data-cat="" aria-pressed="true">الكل</button>
+<button class="chip" data-cat="محتوى وأخبار" aria-pressed="false">محتوى وأخبار</button>
+<button class="chip" data-cat="أدوات" aria-pressed="false">أدوات</button>
+<button class="chip" data-cat="كتب واقتناص" aria-pressed="false">كتب واقتناص</button>
+</div>
+<p class="count" id="count"></p>
+<div class="grid" id="grid">
+<a class="app" href="/asafractions/" data-cat="أدوات" data-text="As A Fraction Convert any decimal to a fraction and see the steps"><span class="ico mono" aria-hidden="true">A</span><span class="meta"><b>As A Fraction</b><span class="d">Convert any decimal to a fraction and see the steps</span></span></a>
+<a class="app" href="/tafshan/" data-cat="أدوات" data-text="أوضة نجّي مكافح ملل: عجلة تختار لك نشاط حسب وقت اليوم"><span class="ico mono" aria-hidden="true">ن</span><span class="meta"><b>أوضة نجّي</b><span class="d">مكافح ملل: عجلة تختار لك نشاط حسب وقت اليوم</span></span></a>
+<a class="app" href="/biksel/" data-cat="أدوات" data-text="بكسل بكسل: محرر بكسل آرت عربي — ارسم إطار بإطار، طبقات، بالِت ألوان، وتصدير GIF وPNG"><img class="ico" src="/biksel/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>بكسل</b><span class="d">بكسل: محرر بكسل آرت عربي — ارسم إطار بإطار، طبقات، بالِت ألوان، وتصدير GIF وPNG</span></span></a>
+<a class="app" href="/bitaqa/" data-cat="أدوات" data-text="بِطاقة بطاقات مراجعة بجدول متباعد: ضيف بطاقة، راجع المستحق النهاردة، وقول صعبة أو كويسة أو سهلة"><img class="ico" src="/bitaqa/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>بِطاقة</b><span class="d">بطاقات مراجعة بجدول متباعد: ضيف بطاقة، راجع المستحق النهاردة، وقول صعبة أو كويسة أو سهلة</span></span></a>
+<a class="app" href="/taqee/" data-cat="أدوات" data-text="توقيع وقّع بإصبعك على الموبايل ونزّل التوقيع صورة PNG بخلفية بيضا أو شفافة، أو اطبعه"><img class="ico" src="/taqee/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>توقيع</b><span class="d">وقّع بإصبعك على الموبايل ونزّل التوقيع صورة PNG بخلفية بيضا أو شفافة، أو اطبعه</span></span></a>
+<a class="app" href="/taebia/" data-cat="أدوات" data-text="تَعبِئة سجّل تعبئات الوقود: عدّاد الكيلومترات واللترات والسعر، ويحسب لك تقدير الاستهلاك لتر/١٠٠ كم وإجمالي المصروف والصيانة الجا"><img class="ico" src="/taebia/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>تَعبِئة</b><span class="d">سجّل تعبئات الوقود: عدّاد الكيلومترات واللترات والسعر، ويحسب لك تقدير الاستهلاك لتر/١٠٠ كم وإجمالي المصروف والصيانة الجا</span></span></a>
+<a class="app" href="/jalsa/" data-cat="أدوات" data-text="جَلسة مؤقّت تركيز بجلسات وراحة: عدّ جلسات اليوم، سلسلة الأيام، وسجل أسبوعي"><img class="ico" src="/jalsa/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>جَلسة</b><span class="d">مؤقّت تركيز بجلسات وراحة: عدّ جلسات اليوم، سلسلة الأيام، وسجل أسبوعي</span></span></a>
+<a class="app" href="/riy/" data-cat="أدوات" data-text="رِيّ سجّل أكواب الماء اللي بتشربها كل يوم، وشوف هدفك وسلسلة أيامك وآخر ٧ أيام"><img class="ico" src="/riy/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>رِيّ</b><span class="d">سجّل أكواب الماء اللي بتشربها كل يوم، وشوف هدفك وسلسلة أيامك وآخر ٧ أيام</span></span></a>
+<a class="app" href="/sijil/" data-cat="أدوات" data-text="سِجِل سجل ضغط الدم والنبض يوميًا على جهازك: بلا حساب، بلا إعلانات، يعمل بدون إنترنت، وتصدير CSV وطباعة تقرير للطبيب."><img class="ico" src="/sijil/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>سِجِل</b><span class="d">سجل ضغط الدم والنبض يوميًا على جهازك: بلا حساب، بلا إعلانات، يعمل بدون إنترنت، وتصدير CSV وطباعة تقرير للطبيب.</span></span></a>
+<a class="app" href="/shahada/" data-cat="أدوات" data-text="شهادة شهادات تقدير جاهزة للطباعة، بدون حساب"><span class="ico mono" aria-hidden="true">ش</span><span class="meta"><b>شهادة</b><span class="d">شهادات تقدير جاهزة للطباعة، بدون حساب</span></span></a>
+<a class="app" href="/qarenly/" data-cat="أدوات" data-text="قارنلي مقارنة أسعار الموبايلات في مصر من ثلاثة متاجر، بأسعار حقيقية وتاريخ قراءة لكل سعر"><span class="ico mono" aria-hidden="true">ن</span><span class="meta"><b>قارنلي</b><span class="d">مقارنة أسعار الموبايلات في مصر من ثلاثة متاجر، بأسعار حقيقية وتاريخ قراءة لكل سعر</span></span></a>
+<a class="app" href="/mutajaddid/" data-cat="أدوات" data-text="مُتجدِّد سجّل اشتراكاتك واعرف تكلفتها الشهرية والسنوية، وإمتى بيتجدد كل واحد"><img class="ico" src="/mutajaddid/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>مُتجدِّد</b><span class="d">سجّل اشتراكاتك واعرف تكلفتها الشهرية والسنوية، وإمتى بيتجدد كل واحد</span></span></a>
+<a class="app" href="/video-downloader/" data-cat="أدوات" data-text="مُحمِّل الفيديو تحميل فيديو من أي رابط بجودة تختارها"><span class="ico mono" aria-hidden="true">ف</span><span class="meta"><b>مُحمِّل الفيديو</b><span class="d">تحميل فيديو من أي رابط بجودة تختارها</span></span></a>
+<a class="app" href="/murattib/" data-cat="أدوات" data-text="مُرتِّب اكتب مهامك كل واحدة في سطر، وحطّ التاريخ اللي جنبها، والتطبيق يرتّبها على متأخر والنهاردة وبكرة والأسبوع، ويقولك ليه كل "><img class="ico" src="/murattib/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>مُرتِّب</b><span class="d">اكتب مهامك كل واحدة في سطر، وحطّ التاريخ اللي جنبها، والتطبيق يرتّبها على متأخر والنهاردة وبكرة والأسبوع، ويقولك ليه كل </span></span></a>
+<a class="app" href="/moadalat/" data-cat="أدوات" data-text="مُعادَلات مُعادَلات: ولّد ورقة مسائل حساب جاهزة للطباعة مع ورقة إجابات، للبيت أو الفصل"><img class="ico" src="/moadalat/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>مُعادَلات</b><span class="d">مُعادَلات: ولّد ورقة مسائل حساب جاهزة للطباعة مع ورقة إجابات، للبيت أو الفصل</span></span></a>
+<a class="app" href="/munaqqi/" data-cat="أدوات" data-text="مُنقّي النص أداة عربية لتنظيف النص: إزالة التطويل، ضغط المسافات، تصحيح المسافات قبل علامات الترقيم، وتحويل الأرقام الهندية إلى لاتين"><img class="ico" src="/munaqqi/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>مُنقّي النص</b><span class="d">أداة عربية لتنظيف النص: إزالة التطويل، ضغط المسافات، تصحيح المسافات قبل علامات الترقيم، وتحويل الأرقام الهندية إلى لاتين</span></span></a>
+<a class="app" href="/midad/" data-cat="أدوات" data-text="مِداد اكتب ماركداون بالعربي وشوف المعاينة على طول، واحفظ ملف .md على جهازك"><img class="ico" src="/midad/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>مِداد</b><span class="d">اكتب ماركداون بالعربي وشوف المعاينة على طول، واحفظ ملف .md على جهازك</span></span></a>
+<a class="app" href="/miftah/" data-cat="أدوات" data-text="مِفتاح مِفتاح: ولّد كلمات مرور عشوائية آمنة على جهازك، بلا إنترنت وبلا تخزين، وشوف قوتها بالبت."><img class="ico" src="/miftah/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>مِفتاح</b><span class="d">مِفتاح: ولّد كلمات مرور عشوائية آمنة على جهازك، بلا إنترنت وبلا تخزين، وشوف قوتها بالبت.</span></span></a>
+<a class="app" href="/nawba/" data-cat="أدوات" data-text="نَوبَة ولّد جدول مناوبات عادل بين فريقك في ثانية: اختار الأفراد والورديات والأيام، واطبعه أو نزّله"><img class="ico" src="/nawba/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>نَوبَة</b><span class="d">ولّد جدول مناوبات عادل بين فريقك في ثانية: اختار الأفراد والورديات والأيام، واطبعه أو نزّله</span></span></a>
+<a class="app" href="/yawmiya/" data-cat="أدوات" data-text="يَومِيّة سجّل أيام عمل فريقك والسلف والمدفوعات، واعرف رصيد كل واحد بخطوات حساب مكتوبة"><img class="ico" src="/yawmiya/icon.svg" alt="" width="40" height="40" loading="lazy"><span class="meta"><b>يَومِيّة</b><span class="d">سجّل أيام عمل فريقك والسلف والمدفوعات، واعرف رصيد كل واحد بخطوات حساب مكتوبة</span></span></a>
+<a class="app" href="/jobs-daily/" data-cat="محتوى وأخبار" data-text="رادار الوظائف تقرير يومي محدّث بالوظائف المتاحة في مصر (تصميم جرافيك، تسويق إلكتروني، سيو، تصميم مواقع، سائقين) وطلبات الفريلانسر العر"><span class="ico mono" aria-hidden="true">و</span><span class="meta"><b>رادار الوظائف</b><span class="d">تقرير يومي محدّث بالوظائف المتاحة في مصر (تصميم جرافيك، تسويق إلكتروني، سيو، تصميم مواقع، سائقين) وطلبات الفريلانسر العر</span></span></a>
+<a class="app" href="/SeoCraft/" data-cat="محتوى وأخبار" data-text="سيو كرافت خدمات SEO وتسويق إلكتروني"><span class="ico mono" aria-hidden="true">س</span><span class="meta"><b>سيو كرافت</b><span class="d">خدمات SEO وتسويق إلكتروني</span></span></a>
+<a class="app" href="/landing-pages/" data-cat="محتوى وأخبار" data-text="صفحات البيع كل صفحات البيع في مكان واحد: منتجات رقمية جاهزة، وخدمات سيو وتطوير وبرمجة وهوية — عربي وإنجليزي."><span class="ico mono" aria-hidden="true">ص</span><span class="meta"><b>صفحات البيع</b><span class="d">كل صفحات البيع في مكان واحد: منتجات رقمية جاهزة، وخدمات سيو وتطوير وبرمجة وهوية — عربي وإنجليزي.</span></span></a>
+<a class="app" href="/qannas-aljadeed/" data-cat="محتوى وأخبار" data-text="قناص الجديد رصد يومي لكل جديد يستحق الذكر: أدوات وتطبيقات، ألعاب، موسيقى، اكتشافات طبية، سيارات، عروض، وأسعار اليوم — بمحتوى عربي أص"><span class="ico mono" aria-hidden="true">ق</span><span class="meta"><b>قناص الجديد</b><span class="d">رصد يومي لكل جديد يستحق الذكر: أدوات وتطبيقات، ألعاب، موسيقى، اكتشافات طبية، سيارات، عروض، وأسعار اليوم — بمحتوى عربي أص</span></span></a>
+<a class="app" href="/yes999-coupons/" data-cat="محتوى وأخبار" data-text="كود خصم YES999 لنون ونمشي كود خصم وكوبون خصم لنون ونمشي في السعودية والإمارات: كود YES999 مع شرح الاستخدام وحاسبة التوفير"><span class="ico mono" aria-hidden="true">Y</span><span class="meta"><b>كود خصم YES999 لنون ونمشي</b><span class="d">كود خصم وكوبون خصم لنون ونمشي في السعودية والإمارات: كود YES999 مع شرح الاستخدام وحاسبة التوفير</span></span></a>
+<a class="app" href="/animal-signals/" data-cat="محتوى وأخبار" data-text="مختبر إشارات الحيوان متتبع بحثي لإشارات الحيوانات"><span class="ico mono" aria-hidden="true">ح</span><span class="meta"><b>مختبر إشارات الحيوان</b><span class="d">متتبع بحثي لإشارات الحيوانات</span></span></a>
+<a class="app" href="/Prayer-times/" data-cat="محتوى وأخبار" data-text="مواقيت الصلاة مواقيت الصلاة وأذان المدن"><span class="ico mono" aria-hidden="true">م</span><span class="meta"><b>مواقيت الصلاة</b><span class="d">مواقيت الصلاة وأذان المدن</span></span></a>
+<a class="app" href="/monthly-food-basket/" data-cat="كتب واقتناص" data-text="سلة أكل شهر كامل بـ ٥٠٠٠ جنيه سلة أكل جاهز أو شبه جاهز لمدة شهر بميزانية ٥٠٠٠ جنيه من نون مصر، مع جدول أسعار وتقييمات وخطة وجبات يومية."><span class="ico mono" aria-hidden="true">س</span><span class="meta"><b>سلة أكل شهر كامل بـ ٥٠٠٠ جنيه</b><span class="d">سلة أكل جاهز أو شبه جاهز لمدة شهر بميزانية ٥٠٠٠ جنيه من نون مصر، مع جدول أسعار وتقييمات وخطة وجبات يومية.</span></span></a>
+<a class="app" href="/carrefour-basket-d4m7/" data-cat="كتب واقتناص" data-text="سلة الأكل الشهرية من كارفور مصر – ٥٠٠٠ جنيه سلة طعام لمدة شهر بدون طبخ بميزانية ٥٠٠٠ جنيه، بأسعار حية من كارفور مصر."><span class="ico mono" aria-hidden="true">س</span><span class="meta"><b>سلة الأكل الشهرية من كارفور مصر – ٥٠٠٠ جنيه</b><span class="d">سلة طعام لمدة شهر بدون طبخ بميزانية ٥٠٠٠ جنيه، بأسعار حية من كارفور مصر.</span></span></a>
+<a class="app" href="/qannas-dropservice/" data-cat="كتب واقتناص" data-text="قناص الدروب سيرفيس رادار خدمات مصغرة من خمسات وفيفرر"><span class="ico mono" aria-hidden="true">د</span><span class="meta"><b>قناص الدروب سيرفيس</b><span class="d">رادار خدمات مصغرة من خمسات وفيفرر</span></span></a>
+<a class="app" href="/qannas-books/" data-cat="كتب واقتناص" data-text="قناص الكتب وال PDF فهرس يومي للكتب والـPDF المتاحة قانونياً"><span class="ico mono" aria-hidden="true">ك</span><span class="meta"><b>قناص الكتب وال PDF</b><span class="d">فهرس يومي للكتب والـPDF المتاحة قانونياً</span></span></a>
+<a class="app" href="/kanz-express/" data-cat="كتب واقتناص" data-text="كنز إكسبريس صفحة يومية تقتنص أفضل منتجات وعروض علي إكسبريس بمعايير بيع وربح صارمة: طلب مُثبت، هامش محسوب، سعر بيع مقترح، وفكرة فيديو"><span class="ico mono" aria-hidden="true">ك</span><span class="meta"><b>كنز إكسبريس</b><span class="d">صفحة يومية تقتنص أفضل منتجات وعروض علي إكسبريس بمعايير بيع وربح صارمة: طلب مُثبت، هامش محسوب، سعر بيع مقترح، وفكرة فيديو</span></span></a>
+</div>
+<footer><a class="cross" href="https://barqstudio-labs.github.io/">تطبيقات برق ستوديو &#8592;</a></footer>
 </main>
+<script src="/index.js"></script>
 </body>
 </html>
