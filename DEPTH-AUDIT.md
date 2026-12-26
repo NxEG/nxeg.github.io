@@ -56,3 +56,25 @@ those pages. Deeper = in the sitemap but not reachable in two clicks.
   structure problem.
 - qannas-books is clean at 9,251 pages: every book is two clicks from the root since the 25
   category pages were linked from the root page on 26 Dec 2026.
+
+## The rule this measurement produced
+
+**A page is generated linked, or it is not generated.** The index a reader needs is part of
+the generation step, not a step after it: `qannas-dropservice` builds 133 offer pages and no
+offer index (`/offer/` answers 404), and `yes999-coupons` builds an English blog whose index
+`/en/blog/` answers 200 and is linked from nowhere. Both look finished and neither is
+reachable in two clicks.
+
+## The four small sites, page by page
+
+| site | page in the sitemap that no page links within two clicks |
+| --- | --- |
+| biksel | `/biksel/privacy.html`, `/biksel/licenses.html` |
+| yt-channel-plan-k7q4x | `/yt-channel-plan-k7q4x/names` |
+| video-downloader | `/video-downloader/extension/popup.html` |
+| landing-pages | `/landing-pages/thank-you` |
+
+Two of these are probably sitemap errors rather than link errors: an extension popup
+(`popup.html`) is not a page a reader opens, and a thank-you page is normally reached only
+after a form. Removing them from the sitemap is a different fix from linking them, and the
+wrong one of the two would add a link nobody should follow.
