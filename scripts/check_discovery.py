@@ -166,6 +166,16 @@ def main():
         if want not in indexed:
             bad.append('%s: sitemap is not in the root sitemap.xml index' % s)
 
+    # every listed site must also be reachable from the root page. A site in sites.txt, the
+    # sitemap index and robots.txt can still be invisible to a reader if the page never links
+    # it: yawmiya and midad both shipped that way on 26 Dec 2026, and both were found by hand.
+    # The page is the only entry point a person has, so it is checked like the rest.
+    page = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+    page_links = set(re.findall(r'href="/?([A-Za-z0-9._-]+)/"', page))
+    for s in sites:
+        if s not in page_links:
+            bad.append('%s: in sites.txt, but the root page does not link to /%s/' % (s, s))
+
     # every registration must point at a sitemap we know about, answer 200 and be XML.
     # A declared entry that 404s is worse than a missing one: Search Console records it as
     # "couldn't fetch" for as long as it stays. munaqqi was declared while its file was gone

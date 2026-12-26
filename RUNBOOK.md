@@ -14,7 +14,7 @@ workflow itself, and once a day at 05:20 UTC. Run it by hand with
 `python3 scripts/check_discovery.py` (add `--offline` to skip the GitHub reads, or
 `--full-listing` to ask the weekly question by hand).
 
-## The seven checks, and the failure each one reports
+## The eight checks, and the failure each one reports
 
 1. **Every folder in `sites.txt` serves a page, and a `sitemap.xml` that parses.**
    Catches: `the site itself answers N`, `sitemap answers N`, `sitemap.xml is not a sitemap`.
@@ -24,14 +24,19 @@ workflow itself, and once a day at 05:20 UTC. Run it by hand with
 3. **Every sitemap in `sites.txt` is registered in the root `robots.txt` and in the root
    `sitemap.xml` index.** Catches: `sitemap is not in the root robots.txt`, `sitemap is not in
    the root sitemap.xml index`.
-4. **Every registration points at a sitemap that answers 200 and parses as XML.**
+4. **Every site in `sites.txt` is linked from the root page.**
+   Catches: `in sites.txt, but the root page does not link to /<name>/`. A site can be live, in
+   the sitemap index and in `robots.txt`, and still be invisible to a person reading the page,
+   because the page is the only entry point a reader has. `yawmiya` and `midad` both shipped
+   that way on 26 Dec 2026, and both were found by hand.
+5. **Every registration points at a sitemap that answers 200 and parses as XML.**
    Catches: `registered sitemap answers N`, `registered sitemap is not valid XML`, and
    `registered but not in sites.txt` for a dead entry. A declared sitemap that 404s is worse
    than a missing one: Search Console records "couldn't fetch" for as long as it stays.
-5. **The root index and the root urlset themselves** - the two files no other loop reads.
+6. **The root index and the root urlset themselves** - the two files no other loop reads.
    Catches: `the root index names an unknown sitemap`, `the root urlset answers N`,
    `root page answers N`, and an index that is not valid XML.
-6. **The four lists describe real Pages repositories, and nothing with Pages is missing from
+7. **The four lists describe real Pages repositories, and nothing with Pages is missing from
    them.** Two questions with very different costs, so two schedules:
    - every run, one read of `/repos/<owner>/<name>` for each name the lists carry. Catches
      `could not read the repository <owner>/<name>` and `repository <owner>/<name> has Pages
@@ -43,7 +48,7 @@ workflow itself, and once a day at 05:20 UTC. Run it by hand with
    Reads that answer 403 or 429 are retried three times with a growing delay, because those
    two codes are the provider talking about its own quota. After the third attempt the run
    fails. The summary reports how many API requests the run actually made.
-7. **A `pending-sitemap.txt` entry older than 7 days fails.**
+8. **A `pending-sitemap.txt` entry older than 7 days fails.**
    Catches: `has had no sitemap for N days (limit 7)`, and an entry with no date. A queue that
    never moves is a graveyard.
 
