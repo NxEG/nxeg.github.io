@@ -26,6 +26,7 @@ Sitemap: https://nxeg.github.io/taebia/sitemap.xml
 Sitemap: https://nxeg.github.io/tafshan/sitemap.xml
 Sitemap: https://nxeg.github.io/taqee/sitemap.xml
 Sitemap: https://nxeg.github.io/video-downloader/sitemap.xml
+Sitemap: https://nxeg.github.io/yawmiya/sitemap.xml
 Sitemap: https://nxeg.github.io/yes999-coupons/sitemap.xml
 Sitemap: https://nxeg.github.io/yt-channel-plan-k7q4x/sitemap.xml
 Sitemap: https://nxeg.github.io/munaqqi/sitemap.xml
