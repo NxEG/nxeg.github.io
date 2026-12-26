@@ -1,0 +1,105 @@
+# RUNBOOK: discoverability of nxeg.github.io
+
+Last updated 26 Dec 2026. This is a living document: a new guard adds a line here.
+
+Everything under this host shares one root. A crawler reads exactly one `robots.txt`,
+`https://nxeg.github.io/robots.txt`; a `robots.txt` inside a site folder is ignored. The root
+`sitemap.xml` is a sitemap index and is the only place a crawler learns that a site's sitemap
+exists. A sitemap whose `loc` points outside its own folder is rejected whole.
+
+`scripts/check_discovery.py` is the guard for all of that. It runs from
+`.github/workflows/discovery.yml` on any push that touches `robots.txt`, `sitemap.xml`,
+`sites.txt`, `pending-sitemap.txt`, `redirect-only.txt`, `scripts/check_discovery.py` or the
+workflow itself, and once a day at 05:20 UTC. Run it by hand with
+`python3 scripts/check_discovery.py` (add `--offline` to skip the repository listing).
+
+## The seven checks, and the failure each one reports
+
+1. **Every folder in `sites.txt` serves a page, and a `sitemap.xml` that parses.**
+   Catches: `the site itself answers N`, `sitemap answers N`, `sitemap.xml is not a sitemap`.
+2. **Every `loc` in that sitemap is absolute and under its own folder.**
+   Catches: `loc is not absolute`, `loc is outside this folder`. One loc outside and the whole
+   file is rejected by the crawler, which is why this is a hard failure and not a warning.
+3. **Every sitemap in `sites.txt` is registered in the root `robots.txt` and in the root
+   `sitemap.xml` index.** Catches: `sitemap is not in the root robots.txt`, `sitemap is not in
+   the root sitemap.xml index`.
+4. **Every registration points at a sitemap that answers 200 and parses as XML.**
+   Catches: `registered sitemap answers N`, `registered sitemap is not valid XML`, and
+   `registered but not in sites.txt` for a dead entry. A declared sitemap that 404s is worse
+   than a missing one: Search Console records "couldn't fetch" for as long as it stays.
+5. **The root index and the root urlset themselves** - the two files no other loop reads.
+   Catches: `the root index names an unknown sitemap`, `the root urlset answers N`,
+   `root page answers N`, and an index that is not valid XML.
+6. **Every repository with Pages enabled is classified** in one of `sites.txt`,
+   `pending-sitemap.txt`, `redirect-only.txt` or `noindex-sites.txt`.
+   Catches: `repository X has Pages enabled but is in none of ...`, and, when the repository
+   listing itself cannot be read, `could not list the repositories of <owner> ... an
+   unreadable listing is a failure, not a skip`.
+7. **A `pending-sitemap.txt` entry older than 7 days fails.**
+   Catches: `has had no sitemap for N days (limit 7)`, and an entry with no date. A queue that
+   never moves is a graveyard.
+
+## Four rules that came out of the work on 26 Dec 2026
+
+1. **A check that measures a copy other than the copy being published is not evidence.**
+   The check runs against the artefact that reaches the crawler, not against the source and not
+   against an earlier copy of it.
+2. **A guard that skips itself reads green.** Any failure to read a check's input fails the run;
+   it does not print a `note:` and carry on. The Pages check had done exactly that since it was
+   written: the Actions token cannot read `/user/repos`, so it skipped, and four repositories
+   with Pages enabled sat unclassified while every run reported success.
+3. **Proof is computed on the state before the push, not after it.** The same old input run
+   against a host that has already moved reports failures the push itself created.
+4. **The file publishes first, then it gets registered.** Registering a sitemap before it is
+   live turns the guard red for nothing.
+
+## State on 26 Dec 2026
+
+27 sites, 10,522 URLs across their sitemaps, 28 registered sitemaps (the 27 below plus the root
+`sitemap.xml`; the index also carries `sitemap-root.xml`, which holds the host root and the
+privacy page). The check reports 0 problems.
+
+| site | URLs in its sitemap |
+| --- | ---: |
+| `qannas-books` | 9195 |
+| `asafractions` | 535 |
+| `yes999-coupons` | 201 |
+| `qannas-dropservice` | 167 |
+| `qannas-aljadeed` | 161 |
+| `kanz-express` | 144 |
+| `qarenly` | 43 |
+| `landing-pages` | 36 |
+| `bitaqa` | 3 |
+| `jalsa` | 3 |
+| `moadalat` | 3 |
+| `riy` | 3 |
+| `taqee` | 3 |
+| `video-downloader` | 3 |
+| `animal-signals` | 2 |
+| `miftah` | 2 |
+| `munaqqi` | 2 |
+| `murattib` | 2 |
+| `mutajaddid` | 2 |
+| `nawba` | 2 |
+| `sijil` | 2 |
+| `taebia` | 2 |
+| `yt-channel-plan-k7q4x` | 2 |
+| `carrefour-basket-d4m7` | 1 |
+| `jobs-daily` | 1 |
+| `monthly-food-basket` | 1 |
+| `tafshan` | 1 |
+
+Not in any sitemap, on purpose: `nxeg-publish-test`, `qatretasal-backlinks`, `channels-index`,
+`crystal-requests-q8w3m`, `github-map-k9w3m`, `masar-index-x7k2q`, `seocraft-leads-x7k2q`
+(each serves a `noindex` page). Redirect-only repositories with no pages of their own:
+`Prayer-times`, `SeoCraft`, `As-A-Fraction`.
+
+## Adding or retiring a site
+
+- A site with real pages gets a `sitemap.xml`, then a line in `sites.txt`, then a line in the
+  root `robots.txt` and a block in the root `sitemap.xml`. In that order.
+- A site that is live but has no sitemap yet goes to `pending-sitemap.txt` with the date it
+  joined the queue, and it must leave that queue within 7 days or the run fails.
+- A page or a repository that must not be indexed goes to `noindex-sites.txt` with its reason,
+  or to `redirect-only.txt` when it serves nothing of its own.
+- No URL that is already indexed is removed without the owner's decision.
