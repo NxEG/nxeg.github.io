@@ -11,6 +11,7 @@ Sitemap: https://nxeg.github.io/jobs-daily/sitemap.xml
 Sitemap: https://nxeg.github.io/kanz-express/sitemap.xml
 Sitemap: https://nxeg.github.io/landing-pages/sitemap.xml
 Sitemap: https://nxeg.github.io/miftah/sitemap.xml
+Sitemap: https://nxeg.github.io/midad/sitemap.xml
 Sitemap: https://nxeg.github.io/moadalat/sitemap.xml
 Sitemap: https://nxeg.github.io/monthly-food-basket/sitemap.xml
 Sitemap: https://nxeg.github.io/mutajaddid/sitemap.xml

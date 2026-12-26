@@ -7,6 +7,7 @@ jobs-daily
 kanz-express
 landing-pages
 miftah
+midad
 moadalat
 monthly-food-basket
 munaqqi
