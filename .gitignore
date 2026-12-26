@@ -1,0 +1,4 @@
+# Python bytecode: a compiled file changes on every import, so a commit carrying one shows a
+# diff that says nothing about the code. Keep them out of the repository.
+__pycache__/
+*.pyc
