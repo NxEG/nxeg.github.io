@@ -108,7 +108,7 @@ footer .cross{display:inline-flex;align-items:center;min-height:44px;color:var(-
   overflow:hidden;
 }
 @media (min-width:720px){
-  .app .d{-webkit-line-clamp:1}
+  .app .d{-webkit-line-clamp:2}
 }
 
 /* theme control: the glyph is drawn at the inherited font-size, so inside a 44px
