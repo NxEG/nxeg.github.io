@@ -110,9 +110,12 @@ footer .cross{display:inline-flex;align-items:center;min-height:44px;color:var(-
 @media (min-width:720px){
   .app .d{-webkit-line-clamp:1}
 }
-/* 3. a real 360px phone needs three lines for four of the descriptions; two would cut them */
+
+/* theme control: the glyph is drawn at the inherited font-size, so inside a 44px
+   box it rendered at 15px and read as a dot. */
+.k-icon{font-size:24px;line-height:1}
+
+/* narrow phones: three lines for the description, two from 421 up */
 @media (max-width:420px){
   .app .d{-webkit-line-clamp:3}
 }
-/* 4. the theme toggle glyph was rendering at the inherited 15px inside a 40px button */
-.k-icon{font-size:24px;line-height:1}
