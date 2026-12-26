@@ -16,8 +16,10 @@ What it checks, in order:
   3. every sitemap in sites.txt is registered in the root robots.txt AND in the root
      sitemap.xml index, and every registration answers 200;
   4. no registration points at a sitemap that is not in sites.txt (a dead entry);
-  5. with GITHUB_TOKEN set, every repository with Pages enabled is either in sites.txt or
-     in pending-sitemap.txt, so a new site cannot go live undiscovered and unnoticed.
+  5. every repository with Pages enabled is in one of sites.txt, pending-sitemap.txt,
+     redirect-only.txt and noindex-sites.txt, so a new site cannot go live undiscovered and
+     unnoticed. The listing is public and needs no token; if it cannot be read, the check
+     fails instead of skipping itself.
 
 Run: python3 scripts/check_discovery.py [--root DIR] [--offline]
 """
@@ -162,15 +164,37 @@ def main():
             if code != 200:
                 bad.append('root page answers %s: %s' % (code, loc))
 
-    token = os.environ.get('GITHUB_TOKEN')
-    if token and not a.offline:
-        try:
-            req = urllib.request.Request(
-                'https://api.github.com/user/repos?per_page=100&affiliation=owner',
-                headers={'Authorization': 'token %s' % token,
-                         'User-Agent': 'nxeg-discovery-check/1.0'})
-            with urllib.request.urlopen(req, timeout=40) as r:
-                repos = json.load(r)
+    # 5. every repository with Pages enabled must be accounted for somewhere. The listing is
+    # public: /users/<owner>/repos needs no token and carries has_pages. This used to call
+    # /user/repos, which the Actions installation token cannot read; the except branch then
+    # printed a note and carried on, so the run stayed green while four repositories with
+    # Pages enabled sat in none of the lists (As-A-Fraction, murattib, nawba, taqee, 26 Dec
+    # 2026). A check that skips itself and reports success is worse than no check at all, so
+    # a listing that cannot be read is now a failure.
+    if not a.offline:
+        owner = HOST.split('//', 1)[1].split('.', 1)[0]
+        repos, page, listing_error = [], 1, None
+        while True:
+            url = ('https://api.github.com/users/%s/repos?per_page=100&type=owner&page=%d'
+                   % (owner, page))
+            try:
+                code, body = get(url)
+                batch = json.loads(body)
+            except Exception as e:
+                listing_error = e
+                break
+            if not isinstance(batch, list):
+                listing_error = 'the answer was not a list of repositories'
+                break
+            repos.extend(batch)
+            if len(batch) < 100:
+                break
+            page += 1
+        if listing_error is not None:
+            bad.append('could not list the repositories of %s (%s), so the Pages check did '
+                       'not run: an unreadable listing is a failure, not a skip'
+                       % (owner, listing_error))
+        else:
             for rp in repos:
                 if not rp.get('has_pages'):
                     continue
@@ -179,11 +203,9 @@ def main():
                     continue
                 if (name not in sites and name not in pending and name not in redirects
                         and name not in noindex):
-                    bad.append('repository %s has Pages enabled but is in neither sites.txt '
+                    bad.append('repository %s has Pages enabled but is in none of sites.txt, '
                                'pending-sitemap.txt, redirect-only.txt and noindex-sites.txt'
                                % name)
-        except Exception as e:
-            print('note: could not list repositories (%s); the Pages check was skipped' % e)
 
     # a queue entry that sits here for more than a week is a decision nobody made
     for name, days in aged:
