@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://nxeg.github.io/sitemap.xml
 Sitemap: https://nxeg.github.io/animal-signals/sitemap.xml
 Sitemap: https://nxeg.github.io/asafractions/sitemap.xml
@@ -32,3 +31,7 @@ Sitemap: https://nxeg.github.io/video-downloader/sitemap.xml
 Sitemap: https://nxeg.github.io/yawmiya/sitemap.xml
 Sitemap: https://nxeg.github.io/yes999-coupons/sitemap.xml
 Sitemap: https://nxeg.github.io/munaqqi/sitemap.xml
+Sitemap: https://nxeg.github.io/barcode-labels/sitemap.xml
+Sitemap: https://nxeg.github.io/crossword/sitemap.xml
+Sitemap: https://nxeg.github.io/fatoora/sitemap.xml
+Sitemap: https://nxeg.github.io/sowar-pdf/sitemap.xml
