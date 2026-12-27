@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
+    <loc>https://nxeg.github.io/barcode-labels/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://nxeg.github.io/crossword/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://nxeg.github.io/fatoora/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://nxeg.github.io/sowar-pdf/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
     <loc>https://nxeg.github.io/sitemap-root.xml</loc>
   </sitemap>
   <sitemap>

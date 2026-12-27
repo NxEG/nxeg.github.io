@@ -1,8 +1,11 @@
 animal-signals
 asafractions
+barcode-labels
 biksel
 bitaqa
 carrefour-basket-d4m7
+crossword
+fatoora
 jalsa
 jobs-daily
 kanz-express
@@ -22,6 +25,7 @@ qarenly
 riy
 shahada
 sijil
+sowar-pdf
 taebia
 tafshan
 taqee
