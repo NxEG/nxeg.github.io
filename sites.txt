@@ -18,6 +18,7 @@ munaqqi
 murattib
 mutajaddid
 nawba
+portfolio
 qannas-aljadeed
 qannas-books
 qannas-dropservice
