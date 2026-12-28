@@ -36,3 +36,5 @@ Sitemap: https://nxeg.github.io/crossword/sitemap.xml
 Sitemap: https://nxeg.github.io/fatoora/sitemap.xml
 Sitemap: https://nxeg.github.io/sowar-pdf/sitemap.xml
 Sitemap: https://nxeg.github.io/portfolio/sitemap.xml
+Sitemap: https://nxeg.github.io/arid/sitemap.xml
+Sitemap: https://nxeg.github.io/dihan/sitemap.xml
