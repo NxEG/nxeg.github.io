@@ -1,4 +1,4 @@
-// nxeg index: search + chips + theme. 29 items, no dependencies.
+// nxeg index: search + chips + theme + the header count. No dependencies, no fixed numbers.
 (function(){
   var q=document.getElementById('q'), chips=document.getElementById('chips'),
       grid=document.getElementById('grid'), count=document.getElementById('count'),
@@ -23,6 +23,10 @@
     [].forEach.call(chips.querySelectorAll('.chip'),function(c){c.setAttribute('aria-pressed',String(c===b));});
     cat=b.dataset.cat||''; apply();
   });
+  // العدد في الرأس بيتحسب من الكروت نفسها، مش مكتوب في الـHTML: رقم ثابت بيتقادم
+  var sub=document.querySelector('small.sub');
+  if(sub){ sub.textContent=cards.length+' موقع عربي'; }
+
   var tb=document.getElementById('themeBtn');
   if(tb){
     var root=document.documentElement;
