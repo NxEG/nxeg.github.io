@@ -11,6 +11,7 @@ on:
       - 'sites.txt'
       - 'pending-sitemap.txt'
       - 'redirect-only.txt'
+      - 'noindex-sites.txt'
       - 'scripts/check_discovery.py'
       - '.github/workflows/discovery.yml'
   schedule:
