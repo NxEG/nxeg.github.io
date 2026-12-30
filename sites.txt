@@ -25,10 +25,12 @@ qannas-aljadeed
 qannas-books
 qannas-dropservice
 qarenly
+qr-ar
 riy
 shahada
 sijil
 sowar-pdf
+sudoku-ar
 taebia
 tafshan
 taqee
