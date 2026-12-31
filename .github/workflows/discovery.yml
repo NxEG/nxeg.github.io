@@ -15,12 +15,20 @@ on:
       - 'scripts/check_discovery.py'
       - '.github/workflows/discovery.yml'
   schedule:
-    # daily, both questions: the names the four lists carry, and the account's whole repository
-    # listing - the only way to find a repository that is in none of the lists. Measured cost:
-    # 37 requests for the known names + 38 for the listing, against an authenticated quota of
-    # 5,000 an hour. A weekly listing was one day old when it was retired: three live sites sat
-    # unclassified on 25 Dec 2026 and only a hand check found them, two days late.
-    - cron: "20 5 * * *"
+    # Every six hours, both questions: the names the four lists carry, and the account's whole
+    # repository listing - the only way to find a repository that is in none of the lists.
+    # Measured cost: ~53 requests a run against an authenticated quota of 5,000 an hour.
+    #
+    # Why six hours and not daily: on 31 Dec 2026 two sites (mibyan, thuban) were created at
+    # 08:28 and 08:37 and published, and nothing noticed until the 05:20 run the next morning
+    # - a full day of two live sites in none of the lists. A weekly listing was worse: three
+    # sites sat unclassified on 25 Dec and only a hand check found them, two days late.
+    #
+    # This is the closest a schedule gets to "fail when the site is created": a repository is
+    # made by another agent in another repository, so nothing here is triggered by that act.
+    # Catching it at the moment of creation needs a webhook receiver, which this account does
+    # not have. Six hours bounds the blindness; it does not remove it.
+    - cron: "20 5,11,17,23 * * *"
   workflow_dispatch:
     inputs:
       full_listing:
