@@ -12,6 +12,7 @@ jalsa
 jobs-daily
 kanz-express
 landing-pages
+mibyan
 midad
 miftah
 moadalat
@@ -34,6 +35,7 @@ sudoku-ar
 taebia
 tafshan
 taqee
+thuban
 video-downloader
 yawmiya
 yes999-coupons

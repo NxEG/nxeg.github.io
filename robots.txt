@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Sitemap: https://nxeg.github.io/sitemap.xml
 Sitemap: https://nxeg.github.io/animal-signals/sitemap.xml
 Sitemap: https://nxeg.github.io/arid/sitemap.xml
 Sitemap: https://nxeg.github.io/asafractions/sitemap.xml
@@ -15,6 +14,7 @@ Sitemap: https://nxeg.github.io/jalsa/sitemap.xml
 Sitemap: https://nxeg.github.io/jobs-daily/sitemap.xml
 Sitemap: https://nxeg.github.io/kanz-express/sitemap.xml
 Sitemap: https://nxeg.github.io/landing-pages/sitemap.xml
+Sitemap: https://nxeg.github.io/mibyan/sitemap.xml
 Sitemap: https://nxeg.github.io/midad/sitemap.xml
 Sitemap: https://nxeg.github.io/miftah/sitemap.xml
 Sitemap: https://nxeg.github.io/moadalat/sitemap.xml
@@ -32,11 +32,13 @@ Sitemap: https://nxeg.github.io/qr-ar/sitemap.xml
 Sitemap: https://nxeg.github.io/riy/sitemap.xml
 Sitemap: https://nxeg.github.io/shahada/sitemap.xml
 Sitemap: https://nxeg.github.io/sijil/sitemap.xml
+Sitemap: https://nxeg.github.io/sitemap.xml
 Sitemap: https://nxeg.github.io/sowar-pdf/sitemap.xml
 Sitemap: https://nxeg.github.io/sudoku-ar/sitemap.xml
 Sitemap: https://nxeg.github.io/taebia/sitemap.xml
 Sitemap: https://nxeg.github.io/tafshan/sitemap.xml
 Sitemap: https://nxeg.github.io/taqee/sitemap.xml
+Sitemap: https://nxeg.github.io/thuban/sitemap.xml
 Sitemap: https://nxeg.github.io/video-downloader/sitemap.xml
 Sitemap: https://nxeg.github.io/yawmiya/sitemap.xml
 Sitemap: https://nxeg.github.io/yes999-coupons/sitemap.xml
