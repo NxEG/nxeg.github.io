@@ -21,9 +21,12 @@ workflow itself, and once a day at 05:20 UTC. Run it by hand with
 2. **Every `loc` in that sitemap is absolute and under its own folder.**
    Catches: `loc is not absolute`, `loc is outside this folder`. One loc outside and the whole
    file is rejected by the crawler, which is why this is a hard failure and not a warning.
-3. **Every sitemap in `sites.txt` is registered in the root `robots.txt` and in the root
-   `sitemap.xml` index.** Catches: `sitemap is not in the root robots.txt`, `sitemap is not in
-   the root sitemap.xml index`.
+3. **Every sitemap in `sites.txt` is registered in the root `sitemap.xml` index, and the index
+   is the only sitemap the root `robots.txt` declares.** Catches: `sitemap is not in the root
+   sitemap.xml index`, `the root sitemap.xml index is not declared in the root robots.txt`, and
+   `robots.txt declares a sitemap besides the root index`. Changed 2 Jan 2027: `robots.txt` was
+   cut from 42 `Sitemap` lines to one, because it changed 8 times in the 7 days to 31 Dec 2026
+   and Search Console was still reading a version from 26-27 Dec.
 4. **Every site in `sites.txt` is linked from the root page.**
    Catches: `in sites.txt, but the root page does not link to /<name>/`. A site can be live, in
    the sitemap index and in `robots.txt`, and still be invisible to a person reading the page,
@@ -52,7 +55,7 @@ workflow itself, and once a day at 05:20 UTC. Run it by hand with
    Catches: `has had no sitemap for N days (limit 7)`, and an entry with no date. A queue that
    never moves is a graveyard.
 
-## Five rules that came out of the work on 26 Dec 2026
+## Six rules that came out of the work on 26 Dec 2026
 
 1. **A check that measures a copy other than the copy being published is not evidence.**
    The check runs against the artefact that reaches the crawler, not against the source and not
@@ -77,6 +80,12 @@ workflow itself, and once a day at 05:20 UTC. Run it by hand with
 
    A name that cannot be read is reported with every other unreadable name in one failure, and
    the run carries on through the rest: one renamed repository used to hide every name after it.
+6. **One declaration point, and it is frozen between changes.** From 2 Jan 2027 the root
+   `robots.txt` declares exactly one sitemap, the index, and nothing else; a new site is added
+   to `sitemap.xml` only. The list is frozen for 14 days after a change: Google re-reads
+   `robots.txt` on its own schedule, and a file edited every day is a file read in whatever
+   state the crawler happened to arrive in. Measured on 2 Jan 2027: 8 edits in 7 days, and the
+   sitemap list in Search Console still showed a 26-27 Dec version with 28 rows and no read.
 
 ## State on 26 Dec 2026
 
@@ -135,8 +144,10 @@ results stops the crawler reading its `noindex`, and the page stays indexed.
 
 ## Adding or retiring a site
 
-- A site with real pages gets a `sitemap.xml`, then a line in `sites.txt`, then a line in the
-  root `robots.txt` and a block in the root `sitemap.xml`. In that order.
+- A site with real pages gets a `sitemap.xml`, then a line in `sites.txt`, then a block in the
+  root `sitemap.xml`. In that order. **Never a line in the root `robots.txt`** - since 2 Jan
+  2027 it declares the index and nothing else, and `check_discovery.py` fails on a second
+  `Sitemap` line.
 - **A new app on `nxeg.github.io` is not "published" until the root page links it.** The page
   is the only entry point a reader has: a site can be live, in the sitemap index and in
   `robots.txt` and still be reachable from nowhere. `yawmiya`, `midad` and `biksel` all

@@ -132,6 +132,17 @@ def main():
 
     bad = []
     urls = 0
+    # 2 Jan 2027: robots.txt declares one sitemap only - the root index - because 42 lines that
+    # change whenever a site is added is 42 things to get wrong, and because the index is the
+    # standard route a crawler takes to every child. The check moved with it: robots must
+    # declare the index, robots must declare nothing else, and every site's sitemap must be in
+    # the index. That is stronger, not weaker: a sitemap can still only go missing from one place
+    # now, and the one place is the file Google reads for the list.
+    INDEX = '%s/sitemap.xml' % HOST
+    if INDEX not in registered:
+        bad.append('the root sitemap.xml index is not declared in the root robots.txt')
+    for extra in sorted(registered - {INDEX}):
+        bad.append('robots.txt declares a sitemap besides the root index: %s' % extra)
     for s in sites:
         base = '%s/%s/' % (HOST, s)
         want = base + 'sitemap.xml'
@@ -161,8 +172,6 @@ def main():
                 bad.append('%s: loc is not absolute: %s' % (s, l))
             elif not (l.startswith(base) or l.rstrip('/') == base.rstrip('/')):
                 bad.append('%s: loc is outside this folder: %s' % (s, l))
-        if want not in registered:
-            bad.append('%s: sitemap is not in the root robots.txt' % s)
         if want not in indexed:
             bad.append('%s: sitemap is not in the root sitemap.xml index' % s)
 
