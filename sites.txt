@@ -36,6 +36,7 @@ sudoku-ar
 taebia
 tafshan
 taqee
+thakira
 thuban
 video-downloader
 yawmiya
