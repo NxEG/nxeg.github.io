@@ -7,3 +7,4 @@ Allow: /
 Sitemap: https://nxeg.github.io/sitemap.xml
 Sitemap: https://nxeg.github.io/mistara/sitemap.xml
 Sitemap: https://nxeg.github.io/thakira/sitemap.xml
+Sitemap: https://nxeg.github.io/mibyan/sitemap.xml
