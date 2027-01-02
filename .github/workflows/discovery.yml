@@ -60,8 +60,18 @@ jobs:
             echo "discovery: dispatched with the full repository listing"
           fi
           for attempt in 1 2 3; do
-            if python scripts/check_discovery.py $FLAGS; then
+            rc=0
+            python scripts/check_discovery.py $FLAGS || rc=$?
+            if [ "$rc" -eq 0 ]; then
               if [ "$attempt" -gt 1 ]; then echo "discovery: settled on attempt $attempt"; fi
+              exit 0
+            fi
+            if [ "$rc" -eq 2 ]; then
+              # 2 Jan 2027: exit 2 means nothing measured is wrong, but something could not be
+              # measured - the GitHub API quota ran out. A red run for that teaches people to
+              # ignore red, which is what this check exists to prevent; the next scheduled run
+              # asks again. It is a warning, not a failure, and the script says UNKNOWN itself.
+              echo "::warning::discovery: UNKNOWN - the GitHub API quota ran out, so some names were not verified. Not a defect; the next run asks again."
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then

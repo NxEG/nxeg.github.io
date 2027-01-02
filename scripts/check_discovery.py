@@ -58,6 +58,12 @@ def lines(path):
 API = 'https://api.github.com'
 API_CALLS = 0
 API_RETRIES = 0
+API_QUOTA_DEAD = False
+
+
+class QuotaExhausted(Exception):
+    """The provider said its quota is gone. Not a fact about the host, and asking again in
+    the same run cannot help: the quota is an hourly allowance, not a blip."""
 
 
 def api_get(path, attempts=3):
@@ -67,7 +73,11 @@ def api_get(path, attempts=3):
     worth another try; every other failure is real on the first answer. After the last attempt
     the error is raised and the caller fails the run.
     """
-    global API_CALLS, API_RETRIES
+    global API_CALLS, API_RETRIES, API_QUOTA_DEAD
+    if API_QUOTA_DEAD:
+        # One 403 already cost three calls and six seconds of waiting. Fifty more names
+        # would cost five minutes to learn the same thing, so the rest are answered here.
+        raise QuotaExhausted('the API quota was already exhausted earlier in this run')
     headers = {'User-Agent': 'nxeg-discovery-check/1.0',
                'Accept': 'application/vnd.github+json'}
     token = os.environ.get('GITHUB_TOKEN')
@@ -85,11 +95,13 @@ def api_get(path, attempts=3):
                 return json.load(r)
         except urllib.error.HTTPError as e:
             last = e
-            if e.code in (403, 429) and attempt < attempts:
-                API_RETRIES += 1
-                time.sleep(delay)
-                delay *= 2
-                continue
+            if e.code in (403, 429):
+                if attempt < attempts:
+                    API_RETRIES += 1
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                API_QUOTA_DEAD = True
             raise
         except Exception as e:
             last = e
@@ -131,6 +143,9 @@ def main():
     indexed = set(re.findall(r'<loc>\s*([^<\s]+)\s*</loc>', index))
 
     bad = []
+    # 2 Jan 2027: what could not be measured is not what is wrong. Kept apart from `bad` so a
+    # quota-exhausted run can never be read as a clean one, and never as a defect either.
+    unknown = []
     urls = 0
     # 2 Jan 2027: robots.txt declares one sitemap only - the root index - because 42 lines that
     # change whenever a site is added is 42 things to get wrong, and because the index is the
@@ -252,12 +267,26 @@ def main():
             if n not in names:
                 names.append(n)
         unreadable = []
+        unverified = []
         for n in names:
             try:
                 rp = api_get('/repos/%s/%s' % (owner, n))
-            except Exception as e:
+            except QuotaExhausted as e:
+                unverified.append('%s (%s)' % (n, e))
+                continue
+            except urllib.error.HTTPError as e:
                 # continue, not break: one renamed repository must not hide every name after
                 # it, and the run has to say all of them at once instead of one per attempt
+                if e.code in (403, 429):
+                    # 2 Jan 2027: 403 and 429 are the provider's quota, not the host's state.
+                    # A guard that goes red when GitHub stops answering teaches people to
+                    # ignore red, which is the one thing this check exists to prevent. A 404
+                    # is still a failure: that name is really gone.
+                    unverified.append('%s (%s)' % (n, e))
+                else:
+                    unreadable.append('%s (%s)' % (n, e))
+                continue
+            except Exception as e:
                 unreadable.append('%s (%s)' % (n, e))
                 continue
             if not rp.get('has_pages'):
@@ -267,6 +296,10 @@ def main():
             bad.append('could not read %d repository name(s) in the four lists: %s - every '
                        'name there must be a repository whose state can be read'
                        % (len(unreadable), ', '.join(unreadable)))
+        if unverified:
+            unknown.append('could not read %d repository name(s) because the GitHub API '
+                           'quota ran out, so their state was not checked this run: %s'
+                           % (len(unverified), ', '.join(unverified)))
         if a.full_listing:
             repos, page = [], 1
             try:
@@ -279,6 +312,18 @@ def main():
                     if len(batch) < 100:
                         break
                     page += 1
+            except QuotaExhausted as e:
+                unknown.append('could not list the repositories of %s (%s): the API quota '
+                               'ran out, so the Pages check did not run this run' % (owner, e))
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    unknown.append('could not list the repositories of %s (%s): the API '
+                                   'quota ran out, so the Pages check did not run this run'
+                                   % (owner, e))
+                else:
+                    bad.append('could not list the repositories of %s (%s), so the Pages '
+                               'check did not run: an unreadable listing is a failure, '
+                               'not a skip' % (owner, e))
             except Exception as e:
                 bad.append('could not list the repositories of %s (%s), so the Pages check '
                            'did not run: an unreadable listing is a failure, not a skip'
@@ -305,6 +350,8 @@ def main():
             bad.append('pending-sitemap.txt: %s has had no sitemap for %d days (limit 7)'
                        % (name, days))
 
+    for u in unknown:
+        print('UNKNOWN:', u)
     for b in bad:
         print('FAIL:', b)
     print('discovery check: %d site(s) with a sitemap, %d URL(s) discoverable, '
@@ -319,7 +366,15 @@ def main():
     if API_CALLS:
         print('github api: %d request(s), %d retried, mode %s'
               % (API_CALLS, API_RETRIES, 'full listing' if a.full_listing else 'known names only'))
-    return 1 if bad else 0
+    if bad:
+        return 1
+    if unknown:
+        # Nothing measured is wrong; something was not measured at all. That is not a pass,
+        # and it is not a defect, so it gets its own code and the caller says so out loud.
+        print('discovery check: %d thing(s) could not be verified, so this run is UNKNOWN, '
+              'not clean' % len(unknown))
+        return 2
+    return 0
 
 
 if __name__ == '__main__':
